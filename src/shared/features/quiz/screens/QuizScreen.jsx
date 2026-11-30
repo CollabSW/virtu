@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useState } from 'react';
 import AppText from '../../../components/AppText';
 import Button from '../../../components/Button';
 import Card from '../../../components/Card';
@@ -10,13 +10,19 @@ import { useAsyncResource } from '../../../hooks/useAsyncResource';
 import { getUserMessage } from '../../../services/httpError';
 import { quizApi } from '../api/quizApi';
 import QuizResult from '../components/QuizResult';
+import AttemptReview from '../components/AttemptReview';
+import { useAsyncOperation } from '../hooks/useAsyncOperation';
 import { useQuiz } from '../hooks/useQuiz';
+import { useQuizExitGuard } from '../hooks/useQuizExitGuard';
 
 export default function QuizScreen({ navigation, route }) {
   const { quizId, lessonTitle, timeLimitSeconds } = route.params;
   const preview = useAsyncResource(useCallback(() => quizApi.history(quizId), [quizId]));
   const quiz = useQuiz(quizId);
   const { state, remaining } = quiz;
+  const [reviewing, setReviewing] = useState(false);
+  const recovery = useAsyncOperation();
+  useQuizExitGuard(!['idle', 'completed'].includes(state.status), navigation);
   const question = state.attempt?.questions[state.index];
   const feedback = state.answers[state.index];
   const nextNumber = preview.data
@@ -24,7 +30,7 @@ export default function QuizScreen({ navigation, route }) {
     : null;
 
   return (
-    <Screen scroll>
+    <Screen scroll edges={['top', 'left', 'right', 'bottom']}>
       <AppText variant="title">{lessonTitle}</AppText>
       {state.status === 'idle' && (
         <>
@@ -122,9 +128,55 @@ export default function QuizScreen({ navigation, route }) {
             No pudimos verificar el registro de esta operación. Tus respuestas confirmadas se
             conservan. Revisa el historial antes de iniciar otro intento.
           </AppText>
+          {state.status === 'answerError' && (
+            <AppText>
+              La respuesta enviada permanece bloqueada porque pudo haberse guardado. No es posible
+              recuperar su corrección desde el servidor. Al agotarse el tiempo se solicitará el
+              cierre del intento.
+            </AppText>
+          )}
+          {state.status === 'finishError' && (
+            <>
+              <AppText>
+                {state.expired
+                  ? 'Tiempo agotado. No pudimos comprobar que el resultado se guardó.'
+                  : 'No pudimos comprobar que el intento se finalizó.'}
+              </AppText>
+              <Button
+                title="Consultar resultado registrado"
+                loading={recovery.pending}
+                onPress={() => recovery.run(quiz.recoverResult)}
+              />
+              {recovery.value === false && (
+                <AppText>
+                  El historial aún no muestra una calificación para este intento. No se enviará otro
+                  cierre para evitar duplicaciones.
+                </AppText>
+              )}
+              {recovery.error && <AppText color="error">{getUserMessage(recovery.error)}</AppText>}
+            </>
+          )}
+          {state.answers.map((answer, index) => (
+            <AppText
+              key={index}
+            >{`Pregunta ${index + 1}: respuesta confirmada ${answer.correct ? 'correcta' : 'incorrecta'}`}</AppText>
+          ))}
         </Card>
       )}
-      {state.status === 'completed' && <QuizResult result={state.result} />}
+      {state.status === 'completed' && (
+        <>
+          {state.expired && (
+            <AppText>Tiempo agotado. El intento fue finalizado y registrado.</AppText>
+          )}
+          <QuizResult result={state.result} />
+          <Button
+            title={reviewing ? 'Ocultar respuestas' : 'Revisar respuestas'}
+            variant="secondary"
+            onPress={() => setReviewing(!reviewing)}
+          />
+          {reviewing && <AttemptReview result={state.result} />}
+        </>
+      )}
       <Button
         title="Regresar a la lección"
         variant="secondary"

@@ -3,6 +3,8 @@ import { renderWithNavigation } from '../../../../../test/renderWithNavigation';
 import { quizApi } from '../api/quizApi';
 import QuizScreen from '../screens/QuizScreen';
 
+jest.mock('../hooks/useQuizExitGuard', () => ({ useQuizExitGuard: jest.fn() }));
+
 jest.mock('../api/quizApi', () => ({
   quizApi: { start: jest.fn(), answer: jest.fn(), finish: jest.fn(), history: jest.fn() },
 }));
