@@ -56,7 +56,6 @@ export default function LessonScreen({ navigation, route }) {
   }
 
   function startQuiz() {
-    // BIO-06 registers the full-screen Quiz route in StudentNavigator.
     if (!hasQuizRoute(navigation) || !lesson.quizId) {
       setQuizUnavailable(true);
       return;
