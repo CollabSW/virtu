@@ -1,5 +1,5 @@
 {
-  "name": "virtu",
+  "name": "virtu-biologia",
   "version": "1.0.0",
   "main": "index.js",
   "dependencies": {
@@ -21,14 +21,25 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "lint": "eslint .",
-    "format": "prettier --write ."
+    "format": "prettier --write .",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:ci": "jest --ci --coverage --runInBand",
+    "format:check": "prettier --check .",
+    "build:check": "expo export --platform android --output-dir dist",
+    "verify": "npm run lint && npm run format:check && npm run test:ci && npm run build:check"
   },
   "private": true,
   "devDependencies": {
+    "@testing-library/react-native": "13",
+    "@types/react": "~19.3.0",
     "eslint": "^9.39.5",
     "eslint-config-expo": "~58.0.4",
     "eslint-config-prettier": "^10.1.8",
     "eslint-plugin-prettier": "^5.5.7",
-    "prettier": "^3.9.10"
+    "jest": "~30.5.2",
+    "jest-expo": "~58.0.16",
+    "prettier": "^3.9.10",
+    "react-test-renderer": "19.3.0"
   }
 }

@@ -335,16 +335,17 @@ Si aparece un conflicto, **pide ayuda a tu lead y no borres código ajeno**.
 
 ## 10. Scripts disponibles
 
-Se ejecutan con `npm run <script>`, por ejemplo `npm run lint`. `start` también funciona como `npm start`.
+`npm start` inicia Expo. `npm run android`, `npm run ios` y `npm run web` seleccionan la plataforma.
 
-| Script | Comando | Para qué sirve |
-|---|---|---|
-| `start` | `expo start` | Inicia el servidor de desarrollo y muestra el código QR. |
-| `android` | `expo start --android` | Inicia el servidor y abre la app en un emulador o dispositivo Android conectado a la computadora. Con Expo Go no lo necesitas. |
-| `ios` | `expo start --ios` | Inicia el servidor y abre la app en el simulador de iOS (solo en Mac con Xcode). Con Expo Go no lo necesitas. |
-| `web` | `expo start --web` | Abre la versión web. Virtu es una app móvil y este modo no está configurado; no lo uses salvo que tu lead lo pida. |
-| `lint` | `eslint .` | Revisa el código y el formato, sin modificar archivos. |
-| `format` | `prettier --write .` | Da formato al código. Modifica los archivos. Los `README.md` están excluidos. |
+- `npm run lint` revisa ESLint.
+- `npm run format` aplica Prettier.
+- `npm run format:check` comprueba el formato.
+- `npm test` ejecuta Jest y `npm run test:watch` observa cambios.
+- `npm run test:ci` ejecuta Jest con cobertura.
+- `npm run build:check` exporta el bundle de Android.
+- `npm run verify` ejecuta todas las comprobaciones de entrega.
+
+Antes de entregar cualquier tarea, `npm run verify` debe pasar en verde.
 
 ## 11. Organización Scrum
 

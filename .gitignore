@@ -163,3 +163,8 @@ yarn-error.*
 .env*.local
 /ios
 /android
+
+/local/
+/.atl/
+
+coverage/

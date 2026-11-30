@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "virtu",
-    "slug": "virtu",
+    "name": "Virtu Biología",
+    "slug": "virtu-biologia",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -11,11 +11,12 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
+        "backgroundColor": "#F6F6C9",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
-      }
+      },
+      "package": "com.virtu.biologia"
     },
     "web": {
       "favicon": "./assets/favicon.png"

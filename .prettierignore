@@ -6,3 +6,7 @@ android/
 ios/
 package-lock.json
 README.md
+
+local/
+.atl/
+coverage/
