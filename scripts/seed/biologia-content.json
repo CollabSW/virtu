@@ -1,0 +1,579 @@
+{
+  "subjectSlug": "biologia",
+  "unit": {
+    "titulo": "El Reino Animal",
+    "descripcion": "Características, clasificación y diversidad de los animales",
+    "orden": 2
+  },
+  "lessons": [
+    {
+      "titulo": "Características de los animales",
+      "orden": 1,
+      "definicion": "Los animales son seres vivos pluricelulares, eucariotas y heterótrofos: no fabrican su alimento y deben obtenerlo de otros organismos. Sus células no tienen pared celular, la mayoría puede desplazarse en alguna etapa de su vida y se reproducen principalmente de forma sexual. Responden a estímulos gracias a tejidos especializados, como el nervioso y el muscular.",
+      "ejemplo": "Una vaca es heterótrofa porque obtiene su energía comiendo pasto; en cambio, el pasto es autótrofo porque fabrica su alimento mediante la fotosíntesis. Aunque una esponja de mar vive fija a una roca, es un animal: es pluricelular, sus células no tienen pared y en su etapa de larva nada libremente.",
+      "quiz": {
+        "tiempoLimiteSegundos": 300,
+        "questions": [
+          {
+            "orden": 1,
+            "enunciado": "¿Qué significa que los animales sean heterótrofos?",
+            "opciones": [
+              {
+                "texto": "Fabrican su alimento mediante la fotosíntesis",
+                "esCorrecta": false,
+                "explicacion": "Incorrecto: la fotosíntesis es propia de organismos autótrofos, como las plantas. Los animales son heterótrofos: obtienen su alimento de otros seres vivos."
+              },
+              {
+                "texto": "Obtienen su alimento de otros seres vivos",
+                "esCorrecta": true,
+                "explicacion": "Correcto: los animales no fabrican su alimento; lo obtienen al alimentarse de otros organismos."
+              },
+              {
+                "texto": "Están formados por una sola célula",
+                "esCorrecta": false,
+                "explicacion": "Incorrecto: eso describe a los organismos unicelulares, y los animales son pluricelulares. Heterótrofo significa que obtienen su alimento de otros seres vivos."
+              },
+              {
+                "texto": "Viven solamente en ambientes acuáticos",
+                "esCorrecta": false,
+                "explicacion": "Incorrecto: hay animales acuáticos, terrestres y aéreos. Heterótrofo se refiere a la nutrición: obtienen su alimento de otros seres vivos."
+              }
+            ]
+          },
+          {
+            "orden": 2,
+            "enunciado": "¿Qué estructura NO tienen las células animales?",
+            "opciones": [
+              {
+                "texto": "Membrana plasmática",
+                "esCorrecta": false,
+                "explicacion": "Incorrecto: todas las células tienen membrana plasmática. La estructura que falta en las células animales es la pared celular."
+              },
+              {
+                "texto": "Núcleo",
+                "esCorrecta": false,
+                "explicacion": "Incorrecto: las células animales son eucariotas y tienen núcleo. La estructura que no tienen es la pared celular."
+              },
+              {
+                "texto": "Mitocondrias",
+                "esCorrecta": false,
+                "explicacion": "Incorrecto: las mitocondrias producen energía en las células animales. La estructura que no tienen es la pared celular."
+              },
+              {
+                "texto": "Pared celular",
+                "esCorrecta": true,
+                "explicacion": "Correcto: las células animales no tienen pared celular; esta estructura está en plantas, hongos y bacterias."
+              }
+            ]
+          },
+          {
+            "orden": 3,
+            "enunciado": "¿Por qué la esponja de mar es un animal aunque viva fija a una roca?",
+            "opciones": [
+              {
+                "texto": "Porque es pluricelular, heterótrofa y sus células no tienen pared celular",
+                "esCorrecta": true,
+                "explicacion": "Correcto: cumple las características del reino animal; además, su larva nada libremente."
+              },
+              {
+                "texto": "Porque realiza fotosíntesis para alimentarse",
+                "esCorrecta": false,
+                "explicacion": "Incorrecto: la esponja no realiza fotosíntesis; se alimenta filtrando partículas del agua. Es un animal porque es pluricelular, heterótrofa y sin pared celular."
+              },
+              {
+                "texto": "Porque está formada por una sola célula",
+                "esCorrecta": false,
+                "explicacion": "Incorrecto: la esponja es pluricelular. Es un animal porque es pluricelular, heterótrofa y sus células no tienen pared."
+              },
+              {
+                "texto": "Porque no necesita alimentarse",
+                "esCorrecta": false,
+                "explicacion": "Incorrecto: todo ser vivo necesita alimentarse. La esponja es un animal porque es pluricelular, heterótrofa y sus células no tienen pared."
+              }
+            ]
+          },
+          {
+            "orden": 4,
+            "enunciado": "¿Qué tejidos permiten a los animales detectar estímulos y moverse?",
+            "opciones": [
+              {
+                "texto": "Óseo y adiposo",
+                "esCorrecta": false,
+                "explicacion": "Incorrecto: el tejido óseo da soporte y el adiposo almacena energía. Los que permiten responder a estímulos y moverse son el nervioso y el muscular."
+              },
+              {
+                "texto": "Epidérmico y cartilaginoso",
+                "esCorrecta": false,
+                "explicacion": "Incorrecto: estos tejidos cubren y dan soporte. Los que permiten responder a estímulos y moverse son el nervioso y el muscular."
+              },
+              {
+                "texto": "Nervioso y muscular",
+                "esCorrecta": true,
+                "explicacion": "Correcto: el tejido nervioso detecta y transmite estímulos, y el muscular produce el movimiento."
+              },
+              {
+                "texto": "Sanguíneo y epitelial",
+                "esCorrecta": false,
+                "explicacion": "Incorrecto: la sangre transporta sustancias y el epitelio recubre superficies. Los que permiten responder a estímulos y moverse son el nervioso y el muscular."
+              }
+            ]
+          },
+          {
+            "orden": 5,
+            "enunciado": "¿Cuál de estos organismos es un animal?",
+            "opciones": [
+              {
+                "texto": "Helecho",
+                "esCorrecta": false,
+                "explicacion": "Incorrecto: el helecho es una planta y fabrica su alimento por fotosíntesis. La respuesta correcta es la medusa."
+              },
+              {
+                "texto": "Medusa",
+                "esCorrecta": true,
+                "explicacion": "Correcto: la medusa es un animal invertebrado, pluricelular y heterótrofo."
+              },
+              {
+                "texto": "Champiñón",
+                "esCorrecta": false,
+                "explicacion": "Incorrecto: el champiñón es un hongo; aunque es heterótrofo, sus células tienen pared celular. La respuesta correcta es la medusa."
+              },
+              {
+                "texto": "Alga verde",
+                "esCorrecta": false,
+                "explicacion": "Incorrecto: el alga verde es autótrofa, realiza fotosíntesis. La respuesta correcta es la medusa."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "titulo": "Animales vertebrados",
+      "orden": 2,
+      "definicion": "Los vertebrados son animales con columna vertebral y esqueleto interno de hueso o cartílago. Se clasifican en cinco grupos: peces, anfibios, reptiles, aves y mamíferos. Se diferencian por su cubierta corporal (escamas, piel húmeda, plumas o pelo), su forma de respirar (branquias o pulmones) y su reproducción. Aves y mamíferos mantienen constante su temperatura corporal.",
+      "ejemplo": "La rana es un anfibio: de renacuajo vive en el agua y respira por branquias; de adulta respira por pulmones y por su piel húmeda. El delfín vive en el mar, pero es un mamífero: respira con pulmones y alimenta a sus crías con leche.",
+      "quiz": {
+        "tiempoLimiteSegundos": 300,
+        "questions": [
+          {
+            "orden": 1,
+            "enunciado": "¿Qué característica comparten todos los vertebrados?",
+            "opciones": [
+              {
+                "texto": "Respiran por pulmones",
+                "esCorrecta": false,
+                "explicacion": "Incorrecto: los peces respiran por branquias. Lo que comparten todos los vertebrados es la columna vertebral."
+              },
+              {
+                "texto": "Tienen el cuerpo cubierto de pelo",
+                "esCorrecta": false,
+                "explicacion": "Incorrecto: el pelo es exclusivo de los mamíferos. Todos los vertebrados tienen columna vertebral."
+              },
+              {
+                "texto": "Tienen columna vertebral",
+                "esCorrecta": true,
+                "explicacion": "Correcto: la columna vertebral y el esqueleto interno definen a los vertebrados."
+              },
+              {
+                "texto": "Ponen huevos",
+                "esCorrecta": false,
+                "explicacion": "Incorrecto: la mayoría de los mamíferos no pone huevos. Todos los vertebrados tienen columna vertebral."
+              }
+            ]
+          },
+          {
+            "orden": 2,
+            "enunciado": "¿A qué grupo de vertebrados pertenece el delfín?",
+            "opciones": [
+              {
+                "texto": "Mamíferos",
+                "esCorrecta": true,
+                "explicacion": "Correcto: el delfín respira con pulmones y alimenta a sus crías con leche, por eso es un mamífero."
+              },
+              {
+                "texto": "Peces",
+                "esCorrecta": false,
+                "explicacion": "Incorrecto: aunque vive en el mar, el delfín respira con pulmones y amamanta a sus crías. Es un mamífero."
+              },
+              {
+                "texto": "Anfibios",
+                "esCorrecta": false,
+                "explicacion": "Incorrecto: los anfibios tienen piel húmeda y metamorfosis. El delfín es un mamífero."
+              },
+              {
+                "texto": "Reptiles",
+                "esCorrecta": false,
+                "explicacion": "Incorrecto: los reptiles tienen escamas y no amamantan a sus crías. El delfín es un mamífero."
+              }
+            ]
+          },
+          {
+            "orden": 3,
+            "enunciado": "¿Cómo respira una rana adulta?",
+            "opciones": [
+              {
+                "texto": "Solo por branquias",
+                "esCorrecta": false,
+                "explicacion": "Incorrecto: respira por branquias cuando es renacuajo. La rana adulta respira por pulmones y a través de su piel húmeda."
+              },
+              {
+                "texto": "Mediante tráqueas",
+                "esCorrecta": false,
+                "explicacion": "Incorrecto: las tráqueas son propias de los insectos. La rana adulta respira por pulmones y a través de su piel."
+              },
+              {
+                "texto": "Solo a través de la piel",
+                "esCorrecta": false,
+                "explicacion": "Incorrecto: la piel ayuda, pero no es su única vía. La rana adulta respira por pulmones y a través de su piel."
+              },
+              {
+                "texto": "Por pulmones y a través de su piel húmeda",
+                "esCorrecta": true,
+                "explicacion": "Correcto: tras la metamorfosis, la rana respira con pulmones y también intercambia gases por su piel húmeda."
+              }
+            ]
+          },
+          {
+            "orden": 4,
+            "enunciado": "¿Qué grupos de vertebrados mantienen constante su temperatura corporal?",
+            "opciones": [
+              {
+                "texto": "Peces y anfibios",
+                "esCorrecta": false,
+                "explicacion": "Incorrecto: su temperatura depende del ambiente. Los que mantienen una temperatura constante son las aves y los mamíferos."
+              },
+              {
+                "texto": "Aves y mamíferos",
+                "esCorrecta": true,
+                "explicacion": "Correcto: aves y mamíferos son endotermos; producen su propio calor."
+              },
+              {
+                "texto": "Reptiles y peces",
+                "esCorrecta": false,
+                "explicacion": "Incorrecto: ambos dependen del calor del ambiente. Los que mantienen una temperatura constante son las aves y los mamíferos."
+              },
+              {
+                "texto": "Anfibios y reptiles",
+                "esCorrecta": false,
+                "explicacion": "Incorrecto: por eso los reptiles toman sol. Los que mantienen una temperatura constante son las aves y los mamíferos."
+              }
+            ]
+          },
+          {
+            "orden": 5,
+            "enunciado": "¿Qué cubierta corporal es exclusiva de las aves?",
+            "opciones": [
+              {
+                "texto": "Escamas",
+                "esCorrecta": false,
+                "explicacion": "Incorrecto: las escamas están en peces y reptiles, e incluso en las patas de las aves. La cubierta exclusiva de las aves son las plumas."
+              },
+              {
+                "texto": "Pelo",
+                "esCorrecta": false,
+                "explicacion": "Incorrecto: el pelo es exclusivo de los mamíferos. La cubierta exclusiva de las aves son las plumas."
+              },
+              {
+                "texto": "Plumas",
+                "esCorrecta": true,
+                "explicacion": "Correcto: solo las aves tienen plumas; les sirven para volar y conservar el calor."
+              },
+              {
+                "texto": "Piel húmeda",
+                "esCorrecta": false,
+                "explicacion": "Incorrecto: la piel húmeda es típica de los anfibios. La cubierta exclusiva de las aves son las plumas."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "titulo": "Animales invertebrados",
+      "orden": 3,
+      "definicion": "Los invertebrados son animales sin columna vertebral y representan más del 95 % de las especies animales conocidas. Incluyen poríferos (esponjas), cnidarios (medusas), gusanos, moluscos, artrópodos y equinodermos. Muchos tienen un esqueleto externo o una concha que los protege; por ejemplo, los artrópodos poseen exoesqueleto y patas articuladas.",
+      "ejemplo": "La araña y la mariposa son artrópodos: tienen exoesqueleto y patas articuladas, pero la araña es un arácnido con ocho patas y la mariposa un insecto con seis. El caracol es un molusco de cuerpo blando protegido por una concha, y la estrella de mar es un equinodermo.",
+      "quiz": {
+        "tiempoLimiteSegundos": 300,
+        "questions": [
+          {
+            "orden": 1,
+            "enunciado": "¿Qué define a un animal invertebrado?",
+            "opciones": [
+              {
+                "texto": "No tiene columna vertebral",
+                "esCorrecta": true,
+                "explicacion": "Correcto: los invertebrados carecen de columna vertebral, aunque muchos tienen exoesqueleto o concha."
+              },
+              {
+                "texto": "No tiene ningún tipo de esqueleto",
+                "esCorrecta": false,
+                "explicacion": "Incorrecto: muchos invertebrados tienen exoesqueleto o concha. Lo que los define es no tener columna vertebral."
+              },
+              {
+                "texto": "Vive únicamente en el agua",
+                "esCorrecta": false,
+                "explicacion": "Incorrecto: hay invertebrados terrestres, como las arañas y los caracoles. Lo que los define es no tener columna vertebral."
+              },
+              {
+                "texto": "Está formado por una sola célula",
+                "esCorrecta": false,
+                "explicacion": "Incorrecto: los invertebrados son animales y, por lo tanto, pluricelulares. Lo que los define es no tener columna vertebral."
+              }
+            ]
+          },
+          {
+            "orden": 2,
+            "enunciado": "¿Qué grupo de invertebrados tiene exoesqueleto y patas articuladas?",
+            "opciones": [
+              {
+                "texto": "Moluscos",
+                "esCorrecta": false,
+                "explicacion": "Incorrecto: los moluscos tienen cuerpo blando, a veces con concha. El grupo con exoesqueleto y patas articuladas es el de los artrópodos."
+              },
+              {
+                "texto": "Cnidarios",
+                "esCorrecta": false,
+                "explicacion": "Incorrecto: los cnidarios, como las medusas, no tienen patas. El grupo con exoesqueleto y patas articuladas es el de los artrópodos."
+              },
+              {
+                "texto": "Poríferos",
+                "esCorrecta": false,
+                "explicacion": "Incorrecto: las esponjas no tienen patas ni exoesqueleto. El grupo con exoesqueleto y patas articuladas es el de los artrópodos."
+              },
+              {
+                "texto": "Artrópodos",
+                "esCorrecta": true,
+                "explicacion": "Correcto: insectos, arácnidos y crustáceos son artrópodos: tienen exoesqueleto y patas articuladas."
+              }
+            ]
+          },
+          {
+            "orden": 3,
+            "enunciado": "¿Cuántas patas tiene un insecto?",
+            "opciones": [
+              {
+                "texto": "Cuatro",
+                "esCorrecta": false,
+                "explicacion": "Incorrecto: ningún insecto tiene cuatro patas. Los insectos tienen seis patas."
+              },
+              {
+                "texto": "Seis",
+                "esCorrecta": true,
+                "explicacion": "Correcto: los insectos, como la mariposa o la hormiga, tienen seis patas."
+              },
+              {
+                "texto": "Ocho",
+                "esCorrecta": false,
+                "explicacion": "Incorrecto: ocho patas tienen los arácnidos, como la araña. Los insectos tienen seis."
+              },
+              {
+                "texto": "Diez",
+                "esCorrecta": false,
+                "explicacion": "Incorrecto: diez patas tienen algunos crustáceos, como el cangrejo. Los insectos tienen seis."
+              }
+            ]
+          },
+          {
+            "orden": 4,
+            "enunciado": "¿A qué grupo de invertebrados pertenece el caracol?",
+            "opciones": [
+              {
+                "texto": "Artrópodos",
+                "esCorrecta": false,
+                "explicacion": "Incorrecto: el caracol no tiene exoesqueleto ni patas articuladas. Es un molusco."
+              },
+              {
+                "texto": "Equinodermos",
+                "esCorrecta": false,
+                "explicacion": "Incorrecto: los equinodermos son marinos y de piel espinosa, como la estrella de mar. El caracol es un molusco."
+              },
+              {
+                "texto": "Moluscos",
+                "esCorrecta": true,
+                "explicacion": "Correcto: el caracol tiene cuerpo blando protegido por una concha, como muchos moluscos."
+              },
+              {
+                "texto": "Anélidos",
+                "esCorrecta": false,
+                "explicacion": "Incorrecto: los anélidos son gusanos de cuerpo segmentado, como la lombriz. El caracol es un molusco."
+              }
+            ]
+          },
+          {
+            "orden": 5,
+            "enunciado": "Aproximadamente, ¿qué porcentaje de las especies animales conocidas son invertebrados?",
+            "opciones": [
+              {
+                "texto": "Más del 95 %",
+                "esCorrecta": true,
+                "explicacion": "Correcto: la gran mayoría de las especies animales son invertebrados, sobre todo insectos."
+              },
+              {
+                "texto": "Cerca del 50 %",
+                "esCorrecta": false,
+                "explicacion": "Incorrecto: los invertebrados son muchos más que los vertebrados. Representan más del 95 % de las especies."
+              },
+              {
+                "texto": "Alrededor del 25 %",
+                "esCorrecta": false,
+                "explicacion": "Incorrecto: es una cifra muy baja. Los invertebrados representan más del 95 % de las especies animales."
+              },
+              {
+                "texto": "Menos del 10 %",
+                "esCorrecta": false,
+                "explicacion": "Incorrecto: ocurre lo contrario: los invertebrados representan más del 95 % de las especies animales."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "glossary": [
+    {
+      "tematica": "Características de los animales",
+      "concepto": "Heterótrofo",
+      "definicion": "Organismo que no fabrica su propio alimento y lo obtiene alimentándose de otros seres vivos.",
+      "esFlashcard": true
+    },
+    {
+      "tematica": "Características de los animales",
+      "concepto": "Autótrofo",
+      "definicion": "Organismo que fabrica su propio alimento a partir de sustancias simples, por ejemplo mediante la fotosíntesis.",
+      "esFlashcard": true
+    },
+    {
+      "tematica": "Características de los animales",
+      "concepto": "Pluricelular",
+      "definicion": "Organismo formado por muchas células que se especializan en distintas funciones.",
+      "esFlashcard": true
+    },
+    {
+      "tematica": "Características de los animales",
+      "concepto": "Eucariota",
+      "definicion": "Célula que tiene su material genético dentro de un núcleo delimitado por una membrana.",
+      "esFlashcard": true
+    },
+    {
+      "tematica": "Características de los animales",
+      "concepto": "Pared celular",
+      "definicion": "Capa rígida que rodea la membrana de las células de plantas, hongos y bacterias; las células animales no la tienen.",
+      "esFlashcard": true
+    },
+    {
+      "tematica": "Características de los animales",
+      "concepto": "Tejido",
+      "definicion": "Conjunto de células similares que trabajan juntas para cumplir una función, como el tejido muscular.",
+      "esFlashcard": true
+    },
+    {
+      "tematica": "Características de los animales",
+      "concepto": "Estímulo",
+      "definicion": "Cambio del ambiente que un organismo detecta y que provoca una respuesta.",
+      "esFlashcard": true
+    },
+    {
+      "tematica": "Características de los animales",
+      "concepto": "Reproducción sexual",
+      "definicion": "Formación de un nuevo individuo a partir de la unión de dos células sexuales: un óvulo y un espermatozoide.",
+      "esFlashcard": true
+    },
+    {
+      "tematica": "Animales vertebrados",
+      "concepto": "Vertebrado",
+      "definicion": "Animal que posee columna vertebral y esqueleto interno.",
+      "esFlashcard": true
+    },
+    {
+      "tematica": "Animales vertebrados",
+      "concepto": "Columna vertebral",
+      "definicion": "Eje del esqueleto formado por vértebras que sostiene el cuerpo y protege la médula espinal.",
+      "esFlashcard": true
+    },
+    {
+      "tematica": "Animales vertebrados",
+      "concepto": "Branquias",
+      "definicion": "Órganos que permiten respirar el oxígeno disuelto en el agua; las tienen los peces y las larvas de anfibios.",
+      "esFlashcard": true
+    },
+    {
+      "tematica": "Animales vertebrados",
+      "concepto": "Metamorfosis",
+      "definicion": "Cambio profundo de forma durante el desarrollo, como el paso de renacuajo a rana.",
+      "esFlashcard": true
+    },
+    {
+      "tematica": "Animales vertebrados",
+      "concepto": "Ovíparo",
+      "definicion": "Animal cuyas crías se desarrollan dentro de un huevo fuera del cuerpo de la madre, como las aves.",
+      "esFlashcard": true
+    },
+    {
+      "tematica": "Animales vertebrados",
+      "concepto": "Vivíparo",
+      "definicion": "Animal cuyas crías se desarrollan dentro del cuerpo de la madre, como la mayoría de los mamíferos.",
+      "esFlashcard": true
+    },
+    {
+      "tematica": "Animales vertebrados",
+      "concepto": "Endotermo",
+      "definicion": "Animal que mantiene constante su temperatura corporal produciendo su propio calor, como las aves y los mamíferos.",
+      "esFlashcard": true
+    },
+    {
+      "tematica": "Animales vertebrados",
+      "concepto": "Glándulas mamarias",
+      "definicion": "Glándulas que producen leche para alimentar a las crías; son exclusivas de los mamíferos.",
+      "esFlashcard": true
+    },
+    {
+      "tematica": "Animales invertebrados",
+      "concepto": "Invertebrado",
+      "definicion": "Animal que no tiene columna vertebral; incluye a más del 95 % de las especies animales.",
+      "esFlashcard": true
+    },
+    {
+      "tematica": "Animales invertebrados",
+      "concepto": "Exoesqueleto",
+      "definicion": "Esqueleto externo y rígido que protege y sostiene el cuerpo de los artrópodos.",
+      "esFlashcard": true
+    },
+    {
+      "tematica": "Animales invertebrados",
+      "concepto": "Artrópodo",
+      "definicion": "Invertebrado con exoesqueleto y patas articuladas, como los insectos, los arácnidos y los crustáceos.",
+      "esFlashcard": true
+    },
+    {
+      "tematica": "Animales invertebrados",
+      "concepto": "Molusco",
+      "definicion": "Invertebrado de cuerpo blando, muchas veces protegido por una concha, como el caracol o el pulpo.",
+      "esFlashcard": true
+    },
+    {
+      "tematica": "Animales invertebrados",
+      "concepto": "Cnidario",
+      "definicion": "Invertebrado acuático con células urticantes que pican, como las medusas y los corales.",
+      "esFlashcard": true
+    },
+    {
+      "tematica": "Animales invertebrados",
+      "concepto": "Porífero",
+      "definicion": "Animal acuático muy simple con el cuerpo lleno de poros, como las esponjas de mar.",
+      "esFlashcard": true
+    },
+    {
+      "tematica": "Animales invertebrados",
+      "concepto": "Equinodermo",
+      "definicion": "Invertebrado marino con piel espinosa y simetría radial, como la estrella de mar.",
+      "esFlashcard": true
+    },
+    {
+      "tematica": "Animales invertebrados",
+      "concepto": "Muda",
+      "definicion": "Proceso en el que un artrópodo desprende su exoesqueleto para poder crecer.",
+      "esFlashcard": true
+    }
+  ]
+}
