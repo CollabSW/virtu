@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet, TextInput, View } from 'react-native';
+import { biologyFixtureEnabled } from '../../../../config/fixtureMode';
 import { colors, layout, radius, spacing, typography } from '../../../../config/theme';
 import AppText from '../../../components/AppText';
 import Button from '../../../components/Button';
@@ -49,7 +50,11 @@ export default function LoginScreen() {
       <Screen scroll edges={['top', 'left', 'right', 'bottom']} contentStyle={styles.content}>
         <View style={styles.intro}>
           <AppText variant="display">Bienvenido a Virtu</AppText>
-          <AppText color="textSecondary">Tu espacio para aprender</AppText>
+          <AppText color="textSecondary">
+            {biologyFixtureEnabled
+              ? 'Datos de prueba de Biología. Usa demo como usuario y contraseña.'
+              : 'Tu espacio para aprender'}
+          </AppText>
         </View>
         <Card variant="highlight">
           <AppText variant="subtitle">Aprende a tu ritmo</AppText>

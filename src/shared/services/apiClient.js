@@ -1,5 +1,7 @@
 import axios from 'axios';
 import { API_BASE_URL, REQUEST_TIMEOUT_MS } from '../../config/apiConfig';
+import { biologyFixtureEnabled } from '../../config/fixtureMode';
+import { runBiologyFixtureRequest } from '../../modules/biologia/fixtures/biologyFixture';
 import { HTTP_ERROR_KIND, toHttpError } from './httpError';
 import { getToken } from './tokenStorage';
 
@@ -24,6 +26,7 @@ export function setUnauthorizedHandler(handler) {
 }
 
 async function request(config, { skipUnauthorizedHandler = false } = {}) {
+  if (biologyFixtureEnabled) return runBiologyFixtureRequest(config, await getToken());
   try {
     const { data: body } = await apiClient.request(config);
     return { data: body?.data, message: body?.message ?? null };

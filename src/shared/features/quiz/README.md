@@ -75,7 +75,36 @@ de progreso global de toda la plataforma para representar una sola materia.
 7. La explicación y la revisión dependen de lo enviado por el servidor. Si falta
    una explicación o parte del detalle, se informa sin inventar contenido.
 
-No hay datos de demostración en la aplicación. Los fixtures solo están en tests.
+## Fixture local de ADN en Expo Go
+
+El 30 de noviembre de 2026, una consulta con la cuenta de estudiante de prueba
+de Swagger devolvió una sola lección en Biología. Tanto el catálogo como el
+detalle de «Estructura molecular del ADN» (ID 1) devolvieron
+`tieneCuestionario: false` y `cuestionarioId: null`. El detalle devolvió también
+`tiempoLimiteSegundos: null`. La API pública de estudiante permite constatar
+que no hay una asociación activa, pero no distinguir si falta crear el
+cuestionario o si existe sin publicar o sin asociar.
+
+Desde la raíz, en PowerShell:
+
+```powershell
+$env:EXPO_PUBLIC_VIRTU_BIO_FIXTURE = '1'
+npm.cmd start -- --lan --clear
+```
+
+Escanea el QR con Expo Go en la misma red e ingresa con `demo` / `demo`.
+Abre **Inicio → Genética → Estructura molecular del ADN → Iniciar cuestionario**.
+Para probar el umbral exacto de aprobación, elige Nucleótido, Timina, Doble
+hélice y Desoxirribosa y fosfato, y luego cualquier opción distinta de
+3′-TGC-5′. Comprueba el resultado y regresa a **Progreso**. El fixture usa
+60 segundos y una escala local de 0 a 7. Un intento nuevo permite comprobar
+el cambio de nota vigente y el vencimiento. Los datos viven en memoria hasta
+recargar la app. El modo local no envía peticiones y no reproduce cortes de
+red reales. Las pruebas automatizadas de interrupciones inyectan esos fallos.
+
+Para volver a la API compartida, detén Metro y ejecuta
+`Remove-Item Env:EXPO_PUBLIC_VIRTU_BIO_FIXTURE` antes de reiniciarlo. El
+fixture solo se activa en desarrollo.
 
 ## Comprobación manual
 

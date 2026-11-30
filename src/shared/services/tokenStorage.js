@@ -1,8 +1,11 @@
 import * as SecureStore from 'expo-secure-store';
+import { biologyFixtureEnabled } from '../../config/fixtureMode';
 
 const KEY = 'auth_token';
+let fixtureToken = null;
 
 export async function getToken() {
+  if (biologyFixtureEnabled) return fixtureToken;
   try {
     return await SecureStore.getItemAsync(KEY);
   } catch {
@@ -11,6 +14,10 @@ export async function getToken() {
 }
 
 export async function saveToken(token) {
+  if (biologyFixtureEnabled) {
+    fixtureToken = token;
+    return;
+  }
   try {
     await SecureStore.setItemAsync(KEY, token);
   } catch {
@@ -19,6 +26,10 @@ export async function saveToken(token) {
 }
 
 export async function clearToken() {
+  if (biologyFixtureEnabled) {
+    fixtureToken = null;
+    return;
+  }
   try {
     await SecureStore.deleteItemAsync(KEY);
   } catch {

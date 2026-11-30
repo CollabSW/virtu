@@ -180,6 +180,12 @@ export default function QuizScreen({ navigation, route }) {
             onPress={() => setReviewing(!reviewing)}
           />
           {reviewing && <AttemptReview result={state.result} />}
+          {state.result.passed === false && (
+            <Button
+              title="Reintentar cuestionario"
+              onPress={() => navigation.replace(route.name, route.params)}
+            />
+          )}
         </>
       )}
       <Button
