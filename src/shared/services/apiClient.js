@@ -3,8 +3,9 @@ import { API_BASE_URL, REQUEST_TIMEOUT_MS } from '../../config/apiConfig';
 import { HTTP_ERROR_KIND, toHttpError } from './httpError';
 import { getToken } from './tokenStorage';
 
-const { create } = axios;
-export const apiClient = create({ baseURL: API_BASE_URL, timeout: REQUEST_TIMEOUT_MS });
+// Use the default Axios instance factory for compatibility with Metro.
+// eslint-disable-next-line import/no-named-as-default-member
+export const apiClient = axios.create({ baseURL: API_BASE_URL, timeout: REQUEST_TIMEOUT_MS });
 let unauthorizedHandler;
 
 apiClient.interceptors.request.use(async (config) => {
