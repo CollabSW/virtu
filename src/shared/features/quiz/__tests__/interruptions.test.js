@@ -104,13 +104,11 @@ test('expiry waits for a pending confirmation and preserves the confirmed answer
 
 test('a lost answer stays locked and is never reposted', async () => {
   const adapter = {
-    start: jest
-      .fn()
-      .mockResolvedValue({
-        id: 1,
-        deadline: Date.now() + 300000,
-        questions: [{ id: 1, options: [{ id: 2 }] }],
-      }),
+    start: jest.fn().mockResolvedValue({
+      id: 1,
+      deadline: Date.now() + 300000,
+      questions: [{ id: 1, options: [{ id: 2 }] }],
+    }),
     answer: jest.fn().mockRejectedValue(new Error('offline')),
     finish: jest.fn(),
   };

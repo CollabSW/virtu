@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import AppText from '../../../components/AppText';
 import Button from '../../../components/Button';
 import Card from '../../../components/Card';
@@ -14,6 +14,7 @@ import AttemptReview from '../components/AttemptReview';
 import { useAsyncOperation } from '../hooks/useAsyncOperation';
 import { useQuiz } from '../hooks/useQuiz';
 import { useQuizExitGuard } from '../hooks/useQuizExitGuard';
+import { useAttemptResults } from '../context/AttemptResultsContext';
 
 export default function QuizScreen({ navigation, route }) {
   const { quizId, lessonTitle, timeLimitSeconds } = route.params;
@@ -22,6 +23,10 @@ export default function QuizScreen({ navigation, route }) {
   const { state, remaining } = quiz;
   const [reviewing, setReviewing] = useState(false);
   const recovery = useAsyncOperation();
+  const { remember } = useAttemptResults();
+  useEffect(() => {
+    if (state.result) remember(state.result);
+  }, [state.result, remember]);
   useQuizExitGuard(!['idle', 'completed'].includes(state.status), navigation);
   const question = state.attempt?.questions[state.index];
   const feedback = state.answers[state.index];

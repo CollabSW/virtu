@@ -2,6 +2,7 @@ import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { renderWithNavigation } from '../../../../../test/renderWithNavigation';
 import { quizApi } from '../api/quizApi';
 import QuizScreen from '../screens/QuizScreen';
+import { HttpError, HTTP_ERROR_KIND } from '../../../services/httpError';
 
 jest.mock('../hooks/useQuizExitGuard', () => ({ useQuizExitGuard: jest.fn() }));
 
@@ -57,4 +58,39 @@ test.each([true, false])('completes the real five-question wizard, passed=%s', a
   expect(quizApi.finish).toHaveBeenCalledTimes(1);
   fireEvent.press(screen.getByText('Regresar a la lección'));
   expect(goBack).toHaveBeenCalledTimes(1);
+});
+
+test('timeout reports an uncertain save, retries reads and never fabricates completion', async () => {
+  quizApi.start.mockResolvedValue({ id: 1, number: 1, deadline: Date.now() - 1000, questions: [] });
+  quizApi.finish.mockRejectedValueOnce(new Error('offline'));
+  renderWithNavigation(
+    <QuizScreen
+      navigation={{ goBack: jest.fn() }}
+      route={{ params: { quizId: 2, lessonTitle: 'Genética' } }}
+    />,
+  );
+  await waitFor(() =>
+    expect(screen.getByRole('button', { name: 'Comenzar cuestionario' })).toBeEnabled(),
+  );
+  fireEvent.press(screen.getByText('Comenzar cuestionario'));
+  expect(
+    await screen.findByText('Tiempo agotado. No pudimos comprobar que el resultado se guardó.'),
+  ).toBeTruthy();
+  quizApi.history.mockResolvedValueOnce([{ id: 1, grade: null }]);
+  fireEvent.press(screen.getByText('Consultar resultado registrado'));
+  expect(await screen.findByText(/El historial aún no muestra una calificación/)).toBeTruthy();
+  expect(screen.queryByText('Resultado del cuestionario')).toBeNull();
+  quizApi.history.mockRejectedValueOnce(new HttpError({ kind: HTTP_ERROR_KIND.NETWORK }));
+  fireEvent.press(screen.getByText('Consultar resultado registrado'));
+  expect(
+    await screen.findByText(
+      'No hay conexión con el servidor. Revisa tu internet e inténtalo de nuevo.',
+    ),
+  ).toBeTruthy();
+  quizApi.history.mockResolvedValueOnce([
+    { id: 1, number: 1, grade: 1, correctCount: 0, passed: false },
+  ]);
+  fireEvent.press(screen.getByText('Consultar resultado registrado'));
+  expect(await screen.findByText('Reprobado')).toBeTruthy();
+  expect(quizApi.finish).toHaveBeenCalledTimes(1);
 });
