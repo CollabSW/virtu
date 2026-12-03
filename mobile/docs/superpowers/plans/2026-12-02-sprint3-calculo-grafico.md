@@ -19,6 +19,9 @@
 - Tests solo en `mobile/tests/**/*.test.[jt]s?(x)`; fixtures/mocks en `tests/`, nunca en `src/`.
 - Commits: Conventional Commits en español con el código de tarjeta, p. ej. `feat(T15): motor seguro para graficar funciones f(x)`.
 - No afirmar pruebas no realizadas: sin dispositivo Android (`adb devices` vacío) no hay instalación limpia ni sesión de 30 min.
+- Suite completa: `npm test -- --runInBand --testTimeout=15000`. Con el default de 5 s, el test de Core 2
+  `tests/quiz/QuizEngine.test.tsx` ("completes a 5x4 lesson with 0 correct answers") agota el tiempo en esta
+  máquina; con 15 s pasa 18/18 (mismo comando que ya documenta `mobile/docs/calculo-entrega.md`).
 - Los mocks de `react-native-webview` y cualquier mock nuevo van en `mobile/tests/setup.js`.
 
 ## Review Focus
@@ -183,7 +186,7 @@ Crear `mobile/tests/calculo/graph.test.jsx` siguiendo el patrón de `tests/calcu
 - `abre la graficadora desde la leccion`: renderizar `LessonScreen` con `request` resolviendo la lección → `fireEvent.press(screen.getByLabelText(/ver gráfica/i))` → aparece "Graficadora de funciones".
 - `grafica x^2 al pulsar Graficar`: escribir "x^2" en el campo de función, `fireEvent.press(screen.getByText('Graficar'))` → aparece la gráfica (elemento con etiqueta /gráfica/i).
 - `muestra un error comprensible para una funcion invalida`: escribir "2x" y pulsar "Graficar" → aparece un texto con `accessibilityRole="alert"` que no está vacío.
-- `no llama al backend para graficar`: tras pulsar "Graficar", `expect(request).not.toHaveBeenCalled()` (el graficado es local).
+- `no llama al backend para graficar`: limpiar el mock (`request.mockClear()`) **después** de que la lección cargó y antes de pulsar "Graficar"; tras el graficado, `expect(request).not.toHaveBeenCalled()` (el graficado es local).
 - `vuelve a la leccion`: pulsar "Volver a la lección" → reaparece el título de la lección.
 
 - [ ] **Step 2: Ejecutar el test y verificar que falla**
@@ -259,7 +262,7 @@ Run (desde `mobile/`):
 ```bash
 npm run lint
 npm run typecheck
-npm test -- --runInBand
+npm test -- --runInBand --testTimeout=15000
 ```
 Expected: los tres terminan sin errores; anotar el número de pruebas y suites apruebas.
 
