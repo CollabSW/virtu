@@ -6,6 +6,7 @@ import { useAuth } from '@/shared/context/AuthContext';
 import { APP_SLUG } from '@/config/apiConfig';
 import RemoteQuizScreen from '@/shared/features/quiz/screens/RemoteQuizScreen';
 import MathText from '@/shared/components/MathText';
+import GraphScreen from './GraphScreen';
 
 export default function LessonScreen({ id, close, onProgressChanged }) {
   const { request } = useAuth();
@@ -15,6 +16,7 @@ export default function LessonScreen({ id, close, onProgressChanged }) {
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
   const [quiz, setQuiz] = useState(false);
+  const [graph, setGraph] = useState(false);
   useEffect(() => {
     let active = true;
     request(`/lecciones/${id}`).then(value => {
@@ -39,6 +41,7 @@ export default function LessonScreen({ id, close, onProgressChanged }) {
     finally { pending.current = false; setBusy(false); }
   }
 
+  if (graph) return <GraphScreen close={() => setGraph(false)} />;
   if (quiz) return <RemoteQuizScreen quizId={lesson.cuestionarioId} lessonId={id}
     close={() => { setQuiz(false); setRetry(value => value + 1); }} onProgressChanged={onProgressChanged} />;
 
@@ -51,6 +54,8 @@ export default function LessonScreen({ id, close, onProgressChanged }) {
       <MathText text={lesson.definicion} />
       <MathText text={lesson.ejemplo} />
       <ThemedText>Estado: {lesson.estadoEstudiante}</ThemedText>
+      <Button title="Ver gráfica" accessibilityLabel="Ver gráfica de la función"
+        onPress={() => setGraph(true)} />
       {!lesson.tieneCuestionario && <Button title={busy ? 'Guardando…' : 'Marcar como estudiada'}
         disabled={busy || lesson.estadoEstudiante === 'ESTUDIADO'} onPress={markStudied} />}
       {lesson.tieneCuestionario && Number.isSafeInteger(lesson.cuestionarioId) && lesson.cuestionarioId > 0
