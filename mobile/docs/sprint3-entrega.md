@@ -27,7 +27,7 @@ Desde `mobile/`:
 
 - `npm run lint` → sin errores.
 - `npm run typecheck` → sin errores.
-- `npm test -- --runInBand --testTimeout=15000` → **Test Suites: 24 passed, 24 total · Tests: 137 passed, 137 total**.
+- `npm test -- --runInBand --testTimeout=15000` → **Test Suites: 24 passed, 24 total · Tests: 144 passed, 144 total**.
 
 Nota: el `--testTimeout=15000` es necesario en esta máquina; con el default de 5 s, el test de Core 2
 `tests/quiz/QuizEngine.test.tsx` ("completes a 5x4 lesson with 0 correct answers") excede el tiempo. Ese fallo
@@ -39,10 +39,10 @@ existe también en la rama base y no fue introducido por este trabajo (verificad
 | --- | --- |
 | Ruta local | `mobile/android/app/build/outputs/apk/release/app-release.apk` |
 | Tamaño | 107.63 MB |
-| SHA-256 | `CE9DE2A394372AF371078B39E0EF3815506E27E60B72EA8E54673911C5AD3ADA` |
+| SHA-256 | `2AE58920A7C0A7F9F2EE265C23B5F746FE58A0F53841A6E01AA5519677464320` |
 | versionName / versionCode | 1.0.0 / 1 |
 | Paquete | `com.virtu.calculo` |
-| Compilado | 2026-12-03 02:09 (hora local) |
+| Compilado | 2026-12-03 08:33 (hora local), segunda compilación tras las correcciones de la revisión |
 | Contenido | Incluye el graficador (motor + componente SVG + pantalla Graficadora) |
 | Enlace de descarga | No publicado: es un artefacto local, no hay build en EAS |
 
@@ -65,6 +65,17 @@ JNA). AGP interpreta ese aviso como error de configuración de CMake y falla en
 `--enable-native-access=ALL-UNNAMED` el aviso desaparece y el build termina. Evidencia: la tarea que fallaba pasó a
 `BUILD SUCCESSFUL` con solo ese cambio, sin modificar código ni configuración del proyecto. En JDK 17/21 no hace
 falta la variable.
+
+## Correcciones tras la revisión final
+
+- `bd29da3 fix(T16,T17): tokens de error, alias de operadores y validación de dominio` — los colores de error
+  pasan a tokens (`error`, `errorSurface`, `errorOnSurface`) con variante dark; el tokenizador acepta `×`, `÷`
+  y `−` como alias de `*`, `/`, `-`; la pantalla valida el dominio con mensajes específicos antes de llamar al motor.
+- `08a70d5 fix(T15): cortar ramas en divergencias finitas grandes (tan)` — `Math.tan(π/2)` es finito pero enorme;
+  ahora `|y| > 1e6` se trata como divergencia y la rama se corta en la asíntota real (test incluido). El tope está
+  documentado en el código: dominios con valores legítimos mayores requieren una escala relativa.
+- Revisión acotada posterior: **aprobada** (los seis hallazgos corregidos, sin nuevos defectos). El APK de la tabla
+  ya incluye estas correcciones.
 
 ## Checklist de humo (estado real)
 
