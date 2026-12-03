@@ -290,6 +290,11 @@ function sampleX(index, count, min, max) {
   return min + (max - min) * (index / (count - 1));
 }
 
+// ponytail: |y| > 1e6 se considera divergencia para el dibujo; dominios con valores
+// legítimos por encima de ese tope necesitan una escala relativa en lugar de absoluta.
+const MAX_ABS_Y = 1e6;
+const isPlottable = (y) => Number.isFinite(y) && Math.abs(y) <= MAX_ABS_Y;
+
 /**
  * ¿La curva crece hacia el salto por ambos lados? Es lo que distingue una asíntota
  * de un simple cambio de signo (por ejemplo log(x) cruzando cero).
@@ -299,11 +304,11 @@ function divergesTowardsBreak(samples, leftIndex, rightIndex) {
   const rightOuter = samples[rightIndex + 1];
   const growsLeft =
     leftOuter &&
-    Number.isFinite(leftOuter.y) &&
+    isPlottable(leftOuter.y) &&
     Math.abs(samples[leftIndex].y) >= Math.abs(leftOuter.y);
   const growsRight =
     rightOuter &&
-    Number.isFinite(rightOuter.y) &&
+    isPlottable(rightOuter.y) &&
     Math.abs(samples[rightIndex].y) >= Math.abs(rightOuter.y);
   return Boolean(growsLeft && growsRight);
 }
@@ -311,7 +316,7 @@ function divergesTowardsBreak(samples, leftIndex, rightIndex) {
 // ponytail: detección de asíntotas por muestreo heurístico; upgrade a análisis del denominador si hacen falta más funciones
 function splitBranches(samples) {
   const scale = samples.reduce(
-    (max, sample) => (Number.isFinite(sample.y) ? Math.max(max, Math.abs(sample.y)) : max),
+    (max, sample) => (isPlottable(sample.y) ? Math.max(max, Math.abs(sample.y)) : max),
     0,
   );
 
@@ -322,7 +327,7 @@ function splitBranches(samples) {
   for (let index = 0; index < samples.length; index += 1) {
     const sample = samples[index];
 
-    if (!Number.isFinite(sample.y)) {
+    if (!isPlottable(sample.y)) {
       if (current.length) {
         branches.push({ points: current });
         current = [];
@@ -331,7 +336,7 @@ function splitBranches(samples) {
       // Una sola discontinuidad por tramo sin definir, en la muestra más cercana
       // a la zona donde la función sí está definida.
       let end = index;
-      while (end + 1 < samples.length && !Number.isFinite(samples[end + 1].y)) end += 1;
+      while (end + 1 < samples.length && !isPlottable(samples[end + 1].y)) end += 1;
       const boundary = end + 1 < samples.length ? end : index;
       discontinuities.push({ x: samples[boundary].x });
       index = end;
@@ -341,7 +346,7 @@ function splitBranches(samples) {
     const previous = samples[index - 1];
     if (
       previous &&
-      Number.isFinite(previous.y) &&
+      isPlottable(previous.y) &&
       previous.y * sample.y < 0 &&
       Math.abs(sample.y - previous.y) > scale &&
       divergesTowardsBreak(samples, index - 1, index)

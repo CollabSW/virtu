@@ -85,21 +85,22 @@ describe('motor seguro para graficar f(x)', () => {
     expect(result.branches[0].points.map((point) => point.y)).toEqual([-1, 0]);
   });
 
-  // Los tres tests siguientes documentan el comportamiento actual del motor.
-  it('documenta como corta el motor la rama de tan(x) junto a pi/2', () => {
+  it('corta la rama de tan(x) en la asintota real de pi/2', () => {
     const result = graphFunction('tan(x)', { min: 0, max: Math.PI, samples: 9 });
 
     expect(result.ok).toBe(true);
-    // Math.tan(pi/2) devuelve un numero finito enorme (no Infinity), asi que la
-    // asintota se detecta por el cambio de signo entre pi/2 y 5pi/8, no en pi/2.
+    // Math.tan(pi/2) es finito pero enorme: se trata como divergencia, la rama se
+    // corta en la asintota real y el valor gigante no entra en el dibujo.
     expect(result.branches).toHaveLength(2);
     expect(result.discontinuities).toHaveLength(1);
-    expect(result.discontinuities[0].x).toBeCloseTo((9 * Math.PI) / 16, 9);
+    expect(result.discontinuities[0].x).toBeCloseTo(Math.PI / 2, 9);
 
-    const atAsymptote = result.branches[0].points.find((point) => point.x === Math.PI / 2);
-    expect(atAsymptote.y).toBeGreaterThan(1e15);
+    const drawnValues = result.branches.flatMap((branch) => branch.points.map((point) => point.y));
+    expect(drawnValues.every((y) => Math.abs(y) <= 1e6)).toBe(true);
+    expect(result.branches[0].points.some((point) => point.x === Math.PI / 2)).toBe(false);
   });
 
+  // Estos tests documentan el comportamiento actual del motor en dominios con singularidades.
   it('documenta como el motor trata log(x) al cruzar cero', () => {
     const result = graphFunction('log(x)', { min: -2, max: 2, samples: 9 });
 
