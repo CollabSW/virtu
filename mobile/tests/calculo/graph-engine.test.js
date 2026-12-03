@@ -63,4 +63,71 @@ describe('motor seguro para graficar f(x)', () => {
     const code = graphFunction(`${'('.repeat(40)}x${')'.repeat(40)}`).error.code;
     expect(['too-complex', 'unexpected-token']).toContain(code);
   });
+
+  it('acepta el signo de multiplicacion de la ayuda de sintaxis', () => {
+    const result = graphFunction('2×x', { min: 1, max: 2, samples: 2 });
+
+    expect(result.ok).toBe(true);
+    expect(result.branches[0].points.map((point) => point.y)).toEqual([2, 4]);
+  });
+
+  it('acepta el signo de division de la ayuda de sintaxis', () => {
+    const result = graphFunction('4÷x', { min: 1, max: 2, samples: 2 });
+
+    expect(result.ok).toBe(true);
+    expect(result.branches[0].points.map((point) => point.y)).toEqual([4, 2]);
+  });
+
+  it('acepta el signo menos unicode de la ayuda de sintaxis', () => {
+    const result = graphFunction('x−1', { min: 0, max: 1, samples: 2 });
+
+    expect(result.ok).toBe(true);
+    expect(result.branches[0].points.map((point) => point.y)).toEqual([-1, 0]);
+  });
+
+  // Los tres tests siguientes documentan el comportamiento actual del motor.
+  it('documenta como corta el motor la rama de tan(x) junto a pi/2', () => {
+    const result = graphFunction('tan(x)', { min: 0, max: Math.PI, samples: 9 });
+
+    expect(result.ok).toBe(true);
+    // Math.tan(pi/2) devuelve un numero finito enorme (no Infinity), asi que la
+    // asintota se detecta por el cambio de signo entre pi/2 y 5pi/8, no en pi/2.
+    expect(result.branches).toHaveLength(2);
+    expect(result.discontinuities).toHaveLength(1);
+    expect(result.discontinuities[0].x).toBeCloseTo((9 * Math.PI) / 16, 9);
+
+    const atAsymptote = result.branches[0].points.find((point) => point.x === Math.PI / 2);
+    expect(atAsymptote.y).toBeGreaterThan(1e15);
+  });
+
+  it('documenta como el motor trata log(x) al cruzar cero', () => {
+    const result = graphFunction('log(x)', { min: -2, max: 2, samples: 9 });
+
+    expect(result.ok).toBe(true);
+    // log no esta definida en x <= 0: se reporta una sola discontinuidad en la
+    // ultima muestra no definida (x = 0) y la rama empieza en x = 0.5.
+    expect(result.discontinuities).toEqual([{ x: 0 }]);
+    expect(result.branches).toHaveLength(1);
+    expect(result.branches[0].points[0].x).toBe(0.5);
+    result.branches[0].points.forEach((point) => {
+      expect(Number.isFinite(point.y)).toBe(true);
+    });
+  });
+
+  it('documenta como el motor trata sqrt(x) al cruzar cero', () => {
+    const result = graphFunction('sqrt(x)', { min: -2, max: 2, samples: 9 });
+
+    expect(result.ok).toBe(true);
+    // sqrt no esta definida en x < 0: la discontinuidad se marca en la ultima
+    // muestra negativa (-0.5) y la rama arranca en x = 0.
+    expect(result.discontinuities).toEqual([{ x: -0.5 }]);
+    expect(result.branches).toHaveLength(1);
+
+    const points = result.branches[0].points;
+    expect(points).toHaveLength(5);
+    expect(points.every((point) => point.x >= 0)).toBe(true);
+    expect(points[0]).toEqual({ x: 0, y: 0 });
+    expect(points[1].y).toBeCloseTo(Math.sqrt(0.5), 12);
+    expect(points[4].y).toBeCloseTo(Math.sqrt(2), 12);
+  });
 });

@@ -3,11 +3,6 @@ import Svg, { Circle, Line, Path, Text as SvgText } from 'react-native-svg';
 
 import { useMatiasDesign } from './matiasDesign';
 
-// Colores semánticos del Figma que no tienen equivalente en los tokens del proyecto.
-const ASYMPTOTE_COLOR = '#BA1A1A';
-const BADGE_BACKGROUND = '#FFDAD6';
-const BADGE_TEXT = '#93000A';
-
 const PLOT_PADDING = { top: 16, right: 14, bottom: 22, left: 28 };
 const AXIS_ARROW = 5.5;
 const CURVE_WIDTH = 2.3;
@@ -94,10 +89,10 @@ export default function GraphFunction({ result, width = 320, height = 220 }) {
           Visualización cartesiana
         </Text>
         {discontinuities.map((discontinuity) => (
-          <View key={discontinuity.x} style={[styles.badge, { backgroundColor: BADGE_BACKGROUND }]}>
+          <View key={discontinuity.x} style={[styles.badge, { backgroundColor: design.errorSurface }]}>
             <Text
               testID="badge-asintota"
-              style={[styles.badgeText, { color: BADGE_TEXT, fontFamily: design.semibold }]}>
+              style={[styles.badgeText, { color: design.errorOnSurface, fontFamily: design.semibold }]}>
               {`Asíntota: x = ${formatNumber(discontinuity.x)}`}
             </Text>
           </View>
@@ -219,7 +214,7 @@ export default function GraphFunction({ result, width = 320, height = 220 }) {
                 y1={plotTop}
                 x2={asymptoteX}
                 y2={plotBottom}
-                stroke={ASYMPTOTE_COLOR}
+                stroke={design.error}
                 strokeWidth={1.6}
                 strokeDasharray="4 4"
               />
@@ -250,7 +245,7 @@ export default function GraphFunction({ result, width = 320, height = 220 }) {
                 cy={markerY}
                 r={4.5}
                 fill={design.surface}
-                stroke={ASYMPTOTE_COLOR}
+                stroke={design.error}
                 strokeWidth={1.8}
               />
             );
@@ -266,7 +261,7 @@ export default function GraphFunction({ result, width = 320, height = 220 }) {
                 y={axisY + 25}
                 fontSize={10}
                 fontWeight="600"
-                fill={ASYMPTOTE_COLOR}
+                fill={design.error}
                 textAnchor="middle">
                 {`x = ${formatNumber(discontinuity.x)}`}
               </SvgText>
@@ -283,7 +278,7 @@ export default function GraphFunction({ result, width = 320, height = 220 }) {
           </Text>
         </View>
         <View style={styles.legendItem}>
-          <View style={[styles.legendDash, { borderColor: ASYMPTOTE_COLOR }]} />
+          <View style={[styles.legendDash, { borderColor: design.error }]} />
           <Text style={[styles.legendText, { color: design.muted, fontFamily: design.regular }]}>
             Asíntota vertical (no definida)
           </Text>
@@ -293,7 +288,7 @@ export default function GraphFunction({ result, width = 320, height = 220 }) {
             <View
               style={[
                 styles.legendDot,
-                { borderColor: ASYMPTOTE_COLOR, backgroundColor: design.surface },
+                { borderColor: design.error, backgroundColor: design.surface },
               ]}
             />
             <Text style={[styles.legendText, { color: design.muted, fontFamily: design.regular }]}>

@@ -62,6 +62,16 @@ test('muestra un error comprensible para una funcion invalida', async () => {
   expect(alertMessage().length).toBeGreaterThan(0);
 });
 
+test('explica cuando el dominio no tiene minimo menor que maximo', async () => {
+  await renderLesson();
+  await openGraph();
+  await fireEvent.changeText(screen.getByLabelText('Función f(x)'), 'x^2');
+  await fireEvent.changeText(screen.getByLabelText('x mínimo'), '10');
+  await fireEvent.changeText(screen.getByLabelText('x máximo'), '5');
+  await fireEvent.press(screen.getByText('Graficar'));
+  expect(alertMessage()).toBe('x mínimo debe ser menor que x máximo.');
+});
+
 test('no llama al backend para graficar', async () => {
   const request = await renderLesson();
   await openGraph();

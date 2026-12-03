@@ -3,7 +3,8 @@
  *
  * Tokenizador + parser descendente recursivo + intérprete propio del AST.
  * Sin dependencias y sin evaluación dinámica: solo se acepta una lista blanca
- * de símbolos (números, x, + - * / ^, paréntesis, pi/e y sin cos tan sqrt abs ln log exp).
+ * de símbolos (números, x, + - * / ^ con alias unicode × ÷ −, paréntesis, pi/e
+ * y sin cos tan sqrt abs ln log exp).
  */
 
 export const GRAPH_LIMITS = {
@@ -30,6 +31,13 @@ const CONSTANTS = {
   pi: Math.PI,
   e: Math.E,
 };
+
+// Alias de operadores que la app muestra en la ayuda de sintaxis.
+const OPERATOR_ALIASES = new Map([
+  ['×', '*'],
+  ['÷', '/'],
+  ['−', '-'],
+]);
 
 // Un valor seguido de otro valor implicaría multiplicación implícita (2x), que no se admite.
 const VALUE_ENDING = new Set(['number', 'var', 'const', 'rparen']);
@@ -97,8 +105,9 @@ function tokenize(expression) {
       continue;
     }
 
-    if ('+-*/^'.includes(char)) {
-      pushToken(tokens, { type: 'op', value: char });
+    const operator = OPERATOR_ALIASES.get(char) ?? char;
+    if ('+-*/^'.includes(operator)) {
+      pushToken(tokens, { type: 'op', value: operator });
       index += 1;
       continue;
     }

@@ -2,7 +2,6 @@ import { useState } from 'react';
 import { Platform, StyleSheet, TextInput, useWindowDimensions, View } from 'react-native';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/shared/components/Button';
-import { useTheme } from '@/hooks/use-theme';
 import GraphFunction from '../components/GraphFunction';
 import { useMatiasDesign } from '../components/matiasDesign';
 import { graphFunction } from '../services/graphEngine';
@@ -22,7 +21,6 @@ function parseDomain(value) {
 
 export default function GraphScreen({ close }) {
   const design = useMatiasDesign();
-  const theme = useTheme();
   const { width } = useWindowDimensions();
   const [expression, setExpression] = useState('');
   const [min, setMin] = useState('-10');
@@ -31,10 +29,28 @@ export default function GraphScreen({ close }) {
 
   const graphWidth = Math.max(240, Math.min(width - CONTENT_PADDING, CONTENT_MAX_WIDTH));
   const graphHeight = Math.round(graphWidth * 0.66);
-  const errorColor = theme.background === '#000000' ? '#ff9086' : '#a52d25';
+  const errorColor = design.error;
 
   function plot() {
-    setResult(graphFunction(expression, { min: parseDomain(min), max: parseDomain(max) }));
+    const minValue = parseDomain(min);
+    const maxValue = parseDomain(max);
+
+    if (!Number.isFinite(minValue) || !Number.isFinite(maxValue)) {
+      setResult({
+        ok: false,
+        error: { code: 'invalid-domain', message: 'Escribe números válidos en el dominio.' },
+      });
+      return;
+    }
+    if (minValue >= maxValue) {
+      setResult({
+        ok: false,
+        error: { code: 'invalid-domain', message: 'x mínimo debe ser menor que x máximo.' },
+      });
+      return;
+    }
+
+    setResult(graphFunction(expression, { min: minValue, max: maxValue }));
   }
 
   return (
