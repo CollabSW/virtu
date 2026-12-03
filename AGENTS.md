@@ -1,36 +1,56 @@
 # Repository Guidelines
 
-## Project Structure & Module Organization
-Virtu is an educational React Native/Expo app. Run application commands from `mobile/`.
-- `mobile/src/app/`: Expo Router routes and layouts.
-- `mobile/src/modules/<materia>/`: subject modules, each with `components/`, `screens/`, `services/`, and an `index.js` entry point.
-- `mobile/src/shared/`: reusable controls, authentication, HTTP services, quiz, and glossary features.
-- `mobile/src/config/` and `mobile/src/navigation/`: shared configuration, theme, and navigation.
-- `mobile/tests/`: tests and fixtures; `mobile/assets/`: images and fonts; `mobile/docs/`: specifications and delivery notes.
+## Scope and setup
 
-Read `mobile/AGENTS.md` before editing the application. Coordinate shared-code changes with Core 1 (authentication, navigation, theme) or Core 2 (quiz, glossary).
+- One package: the Expo/React Native app is `mobile/`. Run every command there.
+- Read `mobile/AGENTS.md` before touching Expo/React Native code (versioned docs, CNG, EAS rules).
+- npm only — no yarn/pnpm/bun (`mobile/package-lock.json` is the lockfile). Install with `npm ci`.
+- New dependency: lead approval + `npx expo install <pkg>`; never `npm install <pkg>`.
+- Never run `npm run reset-project`: it moves/deletes `src/` and `scripts/`.
 
-## Build, Test, and Development Commands
-From `mobile/`:
-- `npm ci`: install locked dependencies.
-- `npm start`: start the Expo development server.
-- `npm run web`: launch the web preview.
-- `npm run android` / `npm run ios`: build and run the native app locally.
-- `npm run lint`: run Expo ESLint checks.
-- `npm run typecheck`: check TypeScript without emitting files.
-- `npm test -- --runInBand`: run Jest serially.
+## Commands (from `mobile/`)
 
-Use npm consistently. Obtain lead approval for new dependencies and install them with `npx expo install <package>`. Avoid `npm run reset-project`: it moves or deletes application source.
+- `npm run lint` → `expo lint`; `npm run typecheck` → `tsc --noEmit`; `npm test -- --runInBand` → Jest.
+- Single test: `npm test -- --runInBand tests/quiz/quiz-state.test.ts` (add `-t "name"` to filter).
+  Jest only discovers `mobile/tests/**/*.test.[jt]s?(x)`.
+- Dev: `npm start`, `npm run web`. `npm run android|ios` run `expo run:android|run:ios` (native dev
+  builds) — the README's `expo start --android` description is stale.
+- No CI and no pre-commit hooks: before claiming done, run typecheck + lint plus the focused test(s).
+  Full suite: `npm test -- --runInBand`. Do not run Metro/`expo export` while Jest is running.
 
-## Coding Style & Naming Conventions
-Use two-space indentation and follow surrounding JavaScript/TypeScript conventions. Prettier specifies single quotes, trailing commas, and a 100-character print width; ESLint uses Expo's flat configuration. TypeScript strict mode is enabled.
+## Architecture
 
-Use PascalCase component names, camelCase functions/services, and lowercase subject folders without accents. Reuse shared controls and theme values. Keep API configuration in `mobile/src/config/apiConfig.js`.
+- Entry point is Expo Router: `mobile/src/app/` holds routes only; `_layout.tsx` wires providers and
+  `src/navigation/AppNavigator.tsx`. Non-route code belongs in `src/components`, `src/shared`,
+  `src/modules`, `src/hooks`, `src/config`. Typed routes are enabled in `app.json`.
+- `@/` maps to `mobile/src/` (tsconfig paths + Jest `moduleNameMapper`).
+- Subject code lives in `src/modules/<materia>/` (`index.js` exports the main screen; plus `screens/`,
+  `components/`, `services/`). Folder names are lowercase without accents.
+- Quiz and glossary engines live in `src/shared/features/quiz|glossary` (not `src/core/`).
+  `quizService.js` still has no real backend contract — do not invent one.
+- Ownership: teams edit only their `src/modules/<materia>/`. Changes to `src/shared`, `src/config`, or
+  `src/navigation` need Core 1 review (auth, roles, navigation, theme) or Core 2 review (quiz, glossary).
+- Single sources of truth: colors/typography/spacing from `src/config/theme.js`; API base URL only from
+  `src/config/apiConfig.js`. Do not hardcode colors or URLs.
+- `/pruebas` is a dev-only mock preview (`__DEV__`-guarded; release redirects). Keep fixtures/mock data
+  under `mobile/tests/`; production code must not import from `tests/`.
+- Contracts and current status: `mobile/docs/specs/core/{spec,design,tasks,plan}.md`,
+  `mobile/docs/quiz-engine.md`, `mobile/docs/calculo-entrega.md`. Historical sections in those docs are
+  not current instructions.
 
-## Testing Guidelines
-Tests use Jest with `jest-expo` and React Native Testing Library. Name files `*.test.ts`, `*.test.tsx`, or their JavaScript equivalents under `mobile/tests/`. Keep fictional data in test fixtures. No coverage threshold is configured. Add regression coverage for changed behavior; run relevant tests, lint, and typecheck before submitting. Test UI changes on a phone.
+## Conventions
 
-## Commit & Pull Request Guidelines
-History includes scoped Conventional Commits in Spanish, such as `feat(calculo): integrar sesión, progreso e historial de Virtu`. Follow the README's ticket convention for new work: `feat(C1-05): pantalla de login`.
+- Root Prettier config: single quotes, trailing commas, 100-char width. TypeScript strict mode is on.
+- ERS baseline: body text ≥ 16sp, contrast ≥ 4.5:1, usable from 360dp width with no horizontal scroll,
+  loading indicator for anything over 1s, clear error messages, Android 12+ support.
+- Expo SDK 57 / RN 0.86: no `ios/`/`android/` directories exist (Continuous Native Generation). Never
+  create or edit them; configure native behavior in `app.json` and config plugins.
 
-Branch from updated `develop`; target PRs to `develop`. Include the Trello card code, changes, and testing steps. Obtain team-lead approval and Core review when shared code changes.
+## Git
+
+- Branch from an updated `develop`: `feature/<equipo>-<código>` or `fix/<equipo>-<descripción>`.
+  PRs target `develop` only.
+- Commits use Conventional Commits in Spanish with the Trello card code, e.g.
+  `feat(C1-05): pantalla de login`.
+- PR description: card code, what changed, how to test. Lead approval required; Core review when shared
+  code changes.
