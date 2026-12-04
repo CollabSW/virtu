@@ -1,0 +1,34 @@
+
+> mobile@1.0.0 test
+> jest --runInBand
+
+PASS tests/calculo/registration.test.jsx (6.57 s)
+PASS tests/quiz/QuizEngine.test.tsx
+PASS tests/calculo/graph.test.jsx
+PASS tests/calculo/navigation.test.jsx
+PASS tests/calculo/lesson.test.jsx
+PASS tests/calculo/graph-component.test.jsx
+PASS tests/calculo/progress.test.jsx
+PASS tests/calculo/matias-design.test.jsx
+PASS tests/quiz/QuizDemo.test.tsx
+PASS tests/calculo/teacher.test.jsx
+PASS tests/quiz/FeedbackModal.test.tsx
+PASS tests/glossary/GlossaryScreen.test.tsx
+PASS tests/glossary/C2-28.test.tsx
+PASS tests/calculo/glossary.test.jsx
+PASS tests/quiz/QuestionCard.test.tsx
+PASS tests/calculo/math-text.test.jsx
+PASS tests/calculo/remote-quiz.test.jsx
+PASS tests/calculo/formula.test.jsx
+PASS tests/calculo/session.test.jsx
+PASS tests/quiz/PruebasRoute.test.tsx
+PASS tests/hooks/use-color-scheme.web.test.tsx
+PASS tests/quiz/quiz-state.test.ts
+PASS tests/calculo/graph-engine.test.js
+PASS tests/glossary/glossaryService.test.ts
+
+Test Suites: 24 passed, 24 total
+Tests:       167 passed, 167 total
+Snapshots:   0 total
+Time:        28.229 s, estimated 30 s
+Ran all test suites.
