@@ -10,6 +10,7 @@ import { colors, typography } from '@/config/theme';
 import RemoteQuizScreen from '@/shared/features/quiz/screens/RemoteQuizScreen';
 import MathText from '@/shared/components/MathText';
 import CalculusGlossary from './CalculusGlossary';
+import GraphScreen from './GraphScreen';
 
 export default function LessonScreen({ id, close, onProgressChanged }) {
   const { request } = useAuth();
@@ -19,6 +20,7 @@ export default function LessonScreen({ id, close, onProgressChanged }) {
   const pending = useRef(false);
   const [quiz, setQuiz] = useState(false);
   const [glossary, setGlossary] = useState(false);
+  const [graph, setGraph] = useState(false);
 
   const load = useCallback(() => {
     let active = true;
@@ -60,6 +62,11 @@ export default function LessonScreen({ id, close, onProgressChanged }) {
   if (quiz) return <RemoteQuizScreen quizId={lesson.cuestionarioId} lessonId={id}
     close={() => { setQuiz(false); load(); }} onProgressChanged={onProgressChanged} />;
   if (glossary) return <CalculusGlossary close={() => setGlossary(false)} />;
+  if (graph) return (
+    <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+      <GraphScreen close={() => setGraph(false)} returnLabel="Volver a la lección" />
+    </ScrollView>
+  );
 
   return <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
     <Button title="Volver a unidades" disabled={busy} onPress={close} />
@@ -86,6 +93,8 @@ export default function LessonScreen({ id, close, onProgressChanged }) {
       </Card>
       <Button title="Gráficas / Glosario" accessibilityLabel="Abrir Glosario y Gráficas"
         style={styles.secondaryButton} textStyle={styles.secondaryText} onPress={() => setGlossary(true)} />
+      <Button title="Graficadora de funciones" accessibilityLabel="Abrir graficadora de funciones"
+        style={styles.secondaryButton} textStyle={styles.secondaryText} onPress={() => setGraph(true)} />
       {!lesson.tieneCuestionario && <Button title={busy ? 'Guardando…' : 'Marcar como estudiado'}
         disabled={busy || lesson.estadoEstudiante === 'ESTUDIADO'} onPress={markStudied} />}
       {lesson.tieneCuestionario && Number.isSafeInteger(lesson.cuestionarioId) && lesson.cuestionarioId > 0

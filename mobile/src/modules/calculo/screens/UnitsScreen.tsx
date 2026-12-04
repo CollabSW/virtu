@@ -11,6 +11,7 @@ import LessonScreen from './LessonScreen';
 import ProgressOverview from '../components/ProgressOverview';
 import { useMatiasDesign } from '../components/matiasDesign';
 import { Card } from '@/shared/components/Card';
+import GraphScreen from './GraphScreen';
 
 type Estado = 'ESTUDIADO' | 'PENDIENTE';
 type Lesson = { id: number; titulo: string; estado: Estado; tieneCuestionario: boolean; cuestionarioId: number | null };
@@ -34,6 +35,7 @@ export default function UnitsScreen({ progressOnly = false, onClose }: { progres
   const [lesson, setLesson] = useState<{ titulo: string; cuestionarioId: number } | null>(null);
   const sequence = useRef(0);
   const [openedLesson, setOpenedLesson] = useState<number | null>(null);
+  const [graph, setGraph] = useState(false);
   const design = useMatiasDesign();
 
   const refresh = useCallback(async () => {
@@ -61,6 +63,11 @@ export default function UnitsScreen({ progressOnly = false, onClose }: { progres
   }, [refresh]));
 
   if (lesson) return <AttemptHistory lesson={lesson} close={() => setLesson(null)} />;
+  if (graph) return (
+    <ScrollView style={progressStyles.screen} contentContainerStyle={progressStyles.content} keyboardShouldPersistTaps="handled">
+      <GraphScreen close={() => setGraph(false)} returnLabel="Volver a Cálculo" />
+    </ScrollView>
+  );
   if (openedLesson !== null) return <LessonScreen id={openedLesson}
     close={() => { setOpenedLesson(null); void refresh(); }} onProgressChanged={refresh} />;
 
@@ -83,6 +90,8 @@ export default function UnitsScreen({ progressOnly = false, onClose }: { progres
         <ThemedText accessibilityRole="header" style={progressStyles.heroTitle}>Cálculo</ThemedText>
         <ThemedText style={progressStyles.heroBody}>Resumen de unidades y lecciones</ThemedText>
       </Card>
+      <Button title="Abrir graficadora" accessibilityLabel="Abrir graficadora de funciones"
+        onPress={() => setGraph(true)} style={progressStyles.updateButton} />
       {loading ? <View style={progressStyles.center}><ActivityIndicator accessibilityLabel="Cargando progreso" color={colors.primary} /></View>
         : error ? (
           <View style={progressStyles.center} accessibilityRole="alert">
