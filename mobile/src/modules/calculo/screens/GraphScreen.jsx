@@ -3,15 +3,13 @@ import { Platform, StyleSheet, TextInput, useWindowDimensions, View } from 'reac
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/shared/components/Button';
 import GraphFunction from '../components/GraphFunction';
-import { useMatiasDesign } from '../components/matiasDesign';
+import { useCalculusTheme } from '../components/calculusTheme';
+import MathKeyboard from '../components/MathKeyboard';
 import { graphFunction } from '../services/graphEngine';
 
-const EXAMPLES = ['x^2', 'sin(x)', '1/x'];
 const SYNTAX_HELP = 'Operaciones: + − × ÷ ^. Funciones: sin, cos, tan, sqrt, abs, ln, log, exp.';
-// El contenedor de la app limita el contenido a 620 con 20 de padding a cada lado.
 const CONTENT_MAX_WIDTH = 620;
 const CONTENT_PADDING = 40;
-// En Android el teclado por defecto es el único que admite el signo menos.
 const DOMAIN_KEYBOARD = Platform.OS === 'ios' ? 'numbers-and-punctuation' : 'default';
 
 function parseDomain(value) {
@@ -20,12 +18,35 @@ function parseDomain(value) {
 }
 
 export default function GraphScreen({ close }) {
-  const design = useMatiasDesign();
+  const design = useCalculusTheme();
   const { width } = useWindowDimensions();
   const [expression, setExpression] = useState('');
+  const [cursor, setCursor] = useState(0);
   const [min, setMin] = useState('-10');
   const [max, setMax] = useState('10');
   const [result, setResult] = useState(null);
+  const [showMathKeyboard, setShowMathKeyboard] = useState(false);
+
+  const safeCursor = Math.max(0, Math.min(cursor, expression.length));
+
+  function insertToken(token) {
+    setExpression((prev) => {
+      const pos = Math.max(0, Math.min(safeCursor, prev.length));
+      return prev.slice(0, pos) + token + prev.slice(pos);
+    });
+    setCursor(safeCursor + token.length);
+    setResult(null);
+  }
+
+  function deleteAtCursor() {
+    if (safeCursor <= 0) return;
+    setExpression((prev) => {
+      const pos = Math.max(0, Math.min(safeCursor, prev.length));
+      return pos > 0 ? prev.slice(0, pos - 1) + prev.slice(pos) : prev;
+    });
+    setCursor(Math.max(0, safeCursor - 1));
+    setResult(null);
+  }
 
   const graphWidth = Math.max(240, Math.min(width - CONTENT_PADDING, CONTENT_MAX_WIDTH));
   const graphHeight = Math.round(graphWidth * 0.66);
@@ -50,6 +71,7 @@ export default function GraphScreen({ close }) {
       return;
     }
 
+    setShowMathKeyboard(false);
     setResult(graphFunction(expression, { min: minValue, max: maxValue }));
   }
 
@@ -77,7 +99,11 @@ export default function GraphScreen({ close }) {
         <TextInput
           accessibilityLabel="Función f(x)"
           value={expression}
-          onChangeText={value => { setExpression(value); setResult(null); }}
+          onChangeText={value => { setExpression(value); setCursor(value.length); setResult(null); }}
+          onSelectionChange={event => setCursor(event.nativeEvent.selection.start)}
+          onFocus={() => setShowMathKeyboard(true)}
+          onPressIn={() => setShowMathKeyboard(true)}
+          showSoftInputOnFocus={false}
           placeholder="x^2"
           placeholderTextColor={design.muted}
           autoCapitalize="none"
@@ -86,6 +112,23 @@ export default function GraphScreen({ close }) {
             backgroundColor: design.surface, fontFamily: design.regular }]}
         />
       </View>
+
+      {showMathKeyboard && (
+        <MathKeyboard
+          visible={showMathKeyboard}
+          onKeyPress={insertToken}
+          onDelete={deleteAtCursor}
+          onClear={() => {
+            setExpression('');
+            setCursor(0);
+            setResult(null);
+          }}
+          onMoveLeft={() => setCursor(Math.max(0, safeCursor - 1))}
+          onMoveRight={() => setCursor(Math.min(expression.length, safeCursor + 1))}
+          onSubmit={plot}
+          onClose={() => setShowMathKeyboard(false)}
+        />
+      )}
 
       <View style={styles.row}>
         <View style={styles.half}>
@@ -96,6 +139,7 @@ export default function GraphScreen({ close }) {
             accessibilityLabel="x mínimo"
             value={min}
             onChangeText={value => { setMin(value); setResult(null); }}
+            onFocus={() => setShowMathKeyboard(false)}
             keyboardType={DOMAIN_KEYBOARD}
             style={[styles.input, { color: design.text, borderColor: design.border,
               backgroundColor: design.surface, fontFamily: design.regular }]}
@@ -109,20 +153,12 @@ export default function GraphScreen({ close }) {
             accessibilityLabel="x máximo"
             value={max}
             onChangeText={value => { setMax(value); setResult(null); }}
+            onFocus={() => setShowMathKeyboard(false)}
             keyboardType={DOMAIN_KEYBOARD}
             style={[styles.input, { color: design.text, borderColor: design.border,
               backgroundColor: design.surface, fontFamily: design.regular }]}
           />
         </View>
-      </View>
-
-      <View style={styles.row}>
-        {EXAMPLES.map(example => (
-          <Button key={example} title={example}
-            onPress={() => { setExpression(example); setResult(null); }}
-            style={[styles.example, { backgroundColor: design.subtle }]}
-            textStyle={{ color: design.text, fontFamily: design.semibold }} />
-        ))}
       </View>
 
       <Button title="Graficar" onPress={plot}
@@ -143,7 +179,7 @@ export default function GraphScreen({ close }) {
           </View>
         ) : (
           <ThemedText style={[styles.help, { color: design.muted, fontFamily: design.regular }]}>
-            Elige un ejemplo o escribe tu propia función para ver su curva.
+            Escribe una función para ver su curva.
           </ThemedText>
         )}
     </View>
@@ -159,7 +195,6 @@ const styles = StyleSheet.create({
   half: { flex: 1, gap: 6 },
   row: { flexDirection: 'row', gap: 8, alignItems: 'flex-end' },
   input: { minHeight: 48, borderWidth: 1, borderRadius: 12, paddingHorizontal: 14, fontSize: 16 },
-  example: { flex: 1, minHeight: 44, borderRadius: 12, paddingHorizontal: 8 },
   primary: { minHeight: 52, borderRadius: 12 },
   secondary: { minHeight: 48, borderRadius: 12 },
   help: { fontSize: 16, lineHeight: 22 },

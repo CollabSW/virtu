@@ -32,6 +32,37 @@ const CONSTANTS = {
   e: Math.E,
 };
 
+const SYMBOL_PREFIXES = ['sqrt', 'sin', 'cos', 'tan', 'abs', 'log', 'exp', 'ln', 'pi', 'e', 'x'];
+
+function wordToken(name) {
+  if (Object.prototype.hasOwnProperty.call(FUNCTIONS, name)) {
+    return { type: 'func', name };
+  }
+  if (Object.prototype.hasOwnProperty.call(CONSTANTS, name)) {
+    return { type: 'const', value: CONSTANTS[name] };
+  }
+  if (name === 'x') {
+    return { type: 'var' };
+  }
+  return null;
+}
+
+function splitAlphabetRun(name) {
+  const exact = wordToken(name);
+  if (exact) return [exact];
+
+  const parts = [];
+  let offset = 0;
+  while (offset < name.length) {
+    const rest = name.slice(offset);
+    const match = SYMBOL_PREFIXES.find((prefix) => rest.startsWith(prefix));
+    if (!match) return null;
+    parts.push(wordToken(match));
+    offset += match.length;
+  }
+  return parts;
+}
+
 // Alias de operadores que la app muestra en la ayuda de sintaxis.
 const OPERATOR_ALIASES = new Map([
   ['×', '*'],
@@ -39,7 +70,8 @@ const OPERATOR_ALIASES = new Map([
   ['−', '-'],
 ]);
 
-// Un valor seguido de otro valor implicaría multiplicación implícita (2x), que no se admite.
+// Multiplicación implícita: un valor seguido de otro valor (p. ej. 2x, 3sin(x), (x+1)(x-1))
+// inserta automáticamente el operador '*'.
 const VALUE_ENDING = new Set(['number', 'var', 'const', 'rparen']);
 const VALUE_STARTING = new Set(['number', 'var', 'const', 'func', 'lparen']);
 
@@ -54,15 +86,19 @@ function fail(code, message) {
   throw new GraphError(code, message);
 }
 
-function pushToken(tokens, token) {
-  const previous = tokens[tokens.length - 1];
-  if (previous && VALUE_ENDING.has(previous.type) && VALUE_STARTING.has(token.type)) {
-    fail('unknown-token', 'No se admite la multiplicación implícita: escribe 2*x en lugar de 2x.');
-  }
+function appendToken(tokens, token) {
   if (tokens.length >= GRAPH_LIMITS.maxTokens) {
     fail('too-complex', `La expresión tiene demasiados símbolos (máximo ${GRAPH_LIMITS.maxTokens}).`);
   }
   tokens.push(token);
+}
+
+function pushToken(tokens, token) {
+  const previous = tokens[tokens.length - 1];
+  if (previous && VALUE_ENDING.has(previous.type) && VALUE_STARTING.has(token.type)) {
+    appendToken(tokens, { type: 'op', value: '*' });
+  }
+  appendToken(tokens, token);
 }
 
 function tokenize(expression) {
@@ -92,16 +128,12 @@ function tokenize(expression) {
     if (/[a-zA-Z]/.test(char)) {
       const start = index;
       while (index < expression.length && /[a-zA-Z]/.test(expression[index])) index += 1;
-      const name = expression.slice(start, index).toLowerCase();
-      if (Object.prototype.hasOwnProperty.call(FUNCTIONS, name)) {
-        pushToken(tokens, { type: 'func', name });
-      } else if (Object.prototype.hasOwnProperty.call(CONSTANTS, name)) {
-        pushToken(tokens, { type: 'const', value: CONSTANTS[name] });
-      } else if (name === 'x') {
-        pushToken(tokens, { type: 'var' });
-      } else {
-        fail('unknown-token', `"${expression.slice(start, index)}" no es un símbolo permitido.`);
+      const raw = expression.slice(start, index);
+      const parts = splitAlphabetRun(raw.toLowerCase());
+      if (!parts) {
+        fail('unknown-token', `"${raw}" no es un símbolo permitido.`);
       }
+      parts.forEach((part) => pushToken(tokens, part));
       continue;
     }
 
@@ -396,7 +428,30 @@ export const graphFunction = (expression, { min = -10, max = 10, samples = 200 }
     }
 
     const { branches, discontinuities } = splitBranches(points);
-    return { ok: true, branches, discontinuities, xDomain: { min, max } };
+    const yValues = branches.flatMap((branch) => branch.points.map((point) => point.y));
+    const yRange = yValues.length
+      ? { min: Math.min(...yValues), max: Math.max(...yValues) }
+      : null;
+
+    const warnings = [];
+    if (discontinuities.length > 0) {
+      warnings.push(
+        `Se detectaron ${discontinuities.length} ${discontinuities.length === 1 ? 'discontinuidad o asíntota' : 'discontinuidades o asíntotas'} en el dominio.`,
+      );
+    }
+    if (!yRange) {
+      warnings.push('La función no produce valores reales finitos en el dominio indicado.');
+    }
+
+    return {
+      ok: true,
+      expression: expression.trim(),
+      branches,
+      discontinuities,
+      xDomain: { min, max },
+      yRange,
+      warnings,
+    };
   } catch (error) {
     if (error instanceof GraphError) {
       return { ok: false, error: { code: error.code, message: error.message } };

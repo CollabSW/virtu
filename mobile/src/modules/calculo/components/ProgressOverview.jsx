@@ -3,10 +3,10 @@ import { Image } from 'expo-image';
 import { ThemedText } from '@/components/themed-text';
 import { Button } from '@/shared/components/Button';
 import { Card } from '@/shared/components/Card';
-import { useMatiasDesign } from './matiasDesign';
+import { useCalculusTheme } from './calculusTheme';
 
 export default function ProgressOverview({ units, onHistory, onOpenLesson }) {
-  const design = useMatiasDesign();
+  const design = useCalculusTheme();
   const lessons = units.flatMap(unit => unit.lecciones);
   const studied = lessons.filter(lesson => lesson.estado === 'ESTUDIADO').length;
   const completedUnits = units.filter(unit => unit.estadoUnidad === 'ESTUDIADO').length;

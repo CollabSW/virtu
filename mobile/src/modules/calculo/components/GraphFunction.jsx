@@ -1,7 +1,8 @@
 import { StyleSheet, Text, View } from 'react-native';
+import { Image } from 'expo-image';
 import Svg, { Circle, Line, Path, Text as SvgText } from 'react-native-svg';
 
-import { useMatiasDesign } from './matiasDesign';
+import { useCalculusTheme } from './calculusTheme';
 
 const PLOT_PADDING = { top: 16, right: 14, bottom: 22, left: 28 };
 const AXIS_ARROW = 5.5;
@@ -40,7 +41,7 @@ function branchPath(points, sx, sy) {
 }
 
 export default function GraphFunction({ result, width = 320, height = 220 }) {
-  const design = useMatiasDesign();
+  const design = useCalculusTheme();
   const branches = result?.branches ?? [];
   const discontinuities = result?.discontinuities ?? [];
   const domain = result?.xDomain ?? { min: -10, max: 10 };
@@ -83,11 +84,19 @@ export default function GraphFunction({ result, width = 320, height = 220 }) {
   return (
     <View style={[styles.card, { backgroundColor: design.surface }]}>
       <View style={styles.header}>
-        <Text
-          accessibilityRole="header"
-          style={[styles.title, { color: design.text, fontFamily: design.semibold }]}>
-          Visualización cartesiana
-        </Text>
+        <View style={styles.titleGroup}>
+          <Image
+            source={require('../../../../assets/figma/matias/trend.svg')}
+            style={{ width: 16.667, height: 15.833 }}
+            contentFit="contain"
+            accessible={false}
+          />
+          <Text
+            accessibilityRole="header"
+            style={[styles.title, { color: design.text, fontFamily: design.semibold }]}>
+            Visualización cartesiana
+          </Text>
+        </View>
         {discontinuities.map((discontinuity) => (
           <View key={discontinuity.x} style={[styles.badge, { backgroundColor: design.errorSurface }]}>
             <Text
@@ -313,6 +322,7 @@ const styles = StyleSheet.create({
     elevation: 1,
   },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' },
+  titleGroup: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   title: { fontSize: 18, lineHeight: 26 },
   badge: { borderRadius: 999, paddingHorizontal: 10, paddingVertical: 3 },
   badgeText: { fontSize: 12, lineHeight: 16 },

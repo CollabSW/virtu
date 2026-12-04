@@ -42,8 +42,9 @@ test('abre la graficadora desde la leccion', async () => {
   expect(screen.getByLabelText('Función f(x)').props.value).toBe('');
   expect(screen.getByLabelText('x mínimo').props.value).toBe('-10');
   expect(screen.getByLabelText('x máximo').props.value).toBe('10');
-  await fireEvent.press(screen.getByText('sin(x)'));
-  expect(screen.getByLabelText('Función f(x)').props.value).toBe('sin(x)');
+  expect(screen.queryByRole('button', { name: 'x^2' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'sin(x)' })).toBeNull();
+  expect(screen.queryByRole('button', { name: '1/x' })).toBeNull();
 });
 
 test('grafica x^2 al pulsar Graficar', async () => {
@@ -54,10 +55,18 @@ test('grafica x^2 al pulsar Graficar', async () => {
   expect(screen.getByLabelText(/gráfica/i)).toBeTruthy();
 });
 
-test('muestra un error comprensible para una funcion invalida', async () => {
+test('grafica 2x usando multiplicacion implicita', async () => {
   await renderLesson();
   await openGraph();
   await fireEvent.changeText(screen.getByLabelText('Función f(x)'), '2x');
+  await fireEvent.press(screen.getByText('Graficar'));
+  expect(screen.getByLabelText(/gráfica/i)).toBeTruthy();
+});
+
+test('muestra un error comprensible para una funcion invalida', async () => {
+  await renderLesson();
+  await openGraph();
+  await fireEvent.changeText(screen.getByLabelText('Función f(x)'), '2@x');
   await fireEvent.press(screen.getByText('Graficar'));
   expect(alertMessage().length).toBeGreaterThan(0);
 });
@@ -86,4 +95,43 @@ test('vuelve a la leccion', async () => {
   await openGraph();
   await fireEvent.press(screen.getByText('Volver a la lección'));
   expect(screen.getByText('La regla')).toBeTruthy();
+});
+
+test('permite usar el teclado matematico al tocar el campo de funcion', async () => {
+  await renderLesson();
+  await openGraph();
+  expect(screen.queryByTestId('teclado-matematico')).toBeNull();
+  await fireEvent(screen.getByLabelText('Función f(x)'), 'focus');
+  expect(screen.getByTestId('teclado-matematico')).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Insertar x' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Insertar ^' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Insertar 2' }));
+  expect(screen.getByLabelText('Función f(x)').props.value).toBe('x^2');
+  await fireEvent.press(screen.getByRole('button', { name: 'Ir y graficar función' }));
+  expect(screen.queryByTestId('teclado-matematico')).toBeNull();
+  expect(screen.getByLabelText(/gráfica/i)).toBeTruthy();
+});
+
+test('cambia a pestana de funciones, permite insertar x y borra con teclado matematico', async () => {
+  await renderLesson();
+  await openGraph();
+  await fireEvent(screen.getByLabelText('Función f(x)'), 'focus');
+  await fireEvent.press(screen.getByRole('tab', { name: /f\(x\)/i }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Insertar ln(' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Insertar x' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Insertar )' }));
+  expect(screen.getByLabelText('Función f(x)').props.value).toBe('ln(x)');
+  await fireEvent.press(screen.getByRole('button', { name: 'Borrar último símbolo' }));
+  expect(screen.getByLabelText('Función f(x)').props.value).toBe('ln(x');
+});
+
+test('el boton x^2 inserta la x completa y permite 2x^2', async () => {
+  await renderLesson();
+  await openGraph();
+  await fireEvent(screen.getByLabelText('Función f(x)'), 'focus');
+  await fireEvent.press(screen.getByRole('button', { name: 'Insertar 2' }));
+  await fireEvent.press(screen.getByRole('button', { name: 'Insertar x al cuadrado' }));
+  expect(screen.getByLabelText('Función f(x)').props.value).toBe('2x^2');
+  await fireEvent.press(screen.getByRole('button', { name: 'Ir y graficar función' }));
+  expect(screen.getByLabelText(/gráfica/i)).toBeTruthy();
 });

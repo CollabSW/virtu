@@ -2,7 +2,7 @@ import { useFonts } from 'expo-font';
 import { useTheme } from '@/hooks/use-theme';
 
 // Scoped to T01/T11 so the Figma palette does not restyle other contributors' screens.
-export function useMatiasDesign() {
+export function useCalculusTheme() {
   const theme = useTheme();
   const [loaded] = useFonts({
     VirtuInter: require('../../../../assets/figma/matias/Inter-Regular.ttf'),
@@ -17,9 +17,11 @@ export function useMatiasDesign() {
     muted: dark ? '#c3cbdc' : '#434655',
     primary: dark ? '#99bbff' : '#245ce8',
     button: '#245ce8',
+    institutional: dark ? '#245ce8' : '#0044c3',
     onButton: '#ffffff',
     subtle: dark ? '#263b60' : '#e5eeff',
     border: dark ? '#465674' : '#c3c5d7',
+    placeholder: dark ? '#c3cbdc' : '#737686',
     success: dark ? '#70f7ee' : '#006a65',
     successSurface: dark ? '#173b3b' : '#defbf8',
     error: dark ? '#ffb4ab' : '#ba1a1a',
