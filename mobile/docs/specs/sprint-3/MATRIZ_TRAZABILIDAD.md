@@ -1,0 +1,10 @@
+# Matriz de Trazabilidad · Sprint 3 · Virtu Cálculo
+
+| Requisito / HU | Ticket Trello | Diseño Figma | Código implementado | Casos de prueba (T21 / Jest) | Estado |
+| --- | --- | --- | --- | --- | --- |
+| HU-GRAF-01 / ERS 3.3.5 (evaluación segura `f(x)`) | [T15](https://trello.com/c/DalLxJCH) | `56:3060` | `mobile/src/modules/calculo/services/graphEngine.js` | `QA-GRAF-01..09`, `mobile/tests/calculo/graph-engine.test.js` | Implementado y probado |
+| HU-GRAF-02 / ERS 3.3.5 (plano cartesiano SVG) | [T16](https://trello.com/c/ZRP5mAhx) (mínimo integrado) | `56:3060` | `mobile/src/modules/calculo/components/GraphFunction.jsx` | `QA-GRAF-01..04`, `QA-GRAF-10`, `mobile/tests/calculo/graph-component.test.jsx` | Mínimo funcional integrado (cierre Oliver) |
+| HU-GRAF-03 / ERS 3.3.5 (pantalla graficadora) | [T17](https://trello.com/c/ew9Vbyyt) (mínimo integrado) | `56:2966` / tokens `55:2382` | `mobile/src/modules/calculo/screens/GraphScreen.jsx`, `MathKeyboard.jsx`, `LessonScreen.jsx` | `QA-GRAF-01..06`, `QA-NAV-03`, `mobile/tests/calculo/graph.test.jsx` | Mínimo funcional integrado (cierre Oliver) |
+| Auth + Registro de estudiante fiel a Figma | T01 / Solicitud usuario | `55:2382`, `55:2312` | `mobile/src/navigation/AuthNavigator.tsx`, `mobile/assets/figma/matias/register-back.svg` | `QA-LOGIN-01..04`, `QA-AUTH-07..09`, `mobile/tests/calculo/registration.test.jsx`, `calculo-auth-flow.test.jsx` | Implementado y verificado (Jest) |
+| HU-QA-02 / ERS §4 (plan y matriz de pruebas) | [T21](https://trello.com/c/ubshbC4l) | Todo el flujo `virtu-calculo` | `docs/testing/PLAN_PRUEBAS_SPRINT_3.md`, `docs/testing/MATRIZ_CASOS_PRUEBA.csv` | Cobertura completa 55 casos `QA-*` (ejecución en T22) | Listo (Done) |
+| HU-REL-02 / CR-01 (regresión y APK release) | [T19](https://trello.com/c/jW0ojhyE) | Pantallas integradas | `mobile/app.json`, `mobile/docs/sprint3-entrega.md`, `app-release.apk` | `QA-REG-01` aprobado; `QA-REG-02..03` pendientes de dispositivo | In Progress (APK compilado; falta dispositivo) |

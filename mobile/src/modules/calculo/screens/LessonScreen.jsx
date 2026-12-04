@@ -10,6 +10,7 @@ import { colors, typography } from '@/config/theme';
 import RemoteQuizScreen from '@/shared/features/quiz/screens/RemoteQuizScreen';
 import MathText from '@/shared/components/MathText';
 import CalculusGlossary from './CalculusGlossary';
+import GraphScreen from './GraphScreen';
 
 export default function LessonScreen({ id, close, onProgressChanged }) {
   const { request } = useAuth();
@@ -19,6 +20,7 @@ export default function LessonScreen({ id, close, onProgressChanged }) {
   const pending = useRef(false);
   const [quiz, setQuiz] = useState(false);
   const [glossary, setGlossary] = useState(false);
+  const [graph, setGraph] = useState(false);
 
   const load = useCallback(() => {
     let active = true;
@@ -57,6 +59,13 @@ export default function LessonScreen({ id, close, onProgressChanged }) {
     }
   }
 
+  if (graph) {
+    return (
+      <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        <GraphScreen close={() => setGraph(false)} />
+      </ScrollView>
+    );
+  }
   if (quiz) return <RemoteQuizScreen quizId={lesson.cuestionarioId} lessonId={id}
     close={() => { setQuiz(false); load(); }} onProgressChanged={onProgressChanged} />;
   if (glossary) return <CalculusGlossary close={() => setGlossary(false)} />;
@@ -84,6 +93,8 @@ export default function LessonScreen({ id, close, onProgressChanged }) {
         <ThemedText accessibilityRole="header" style={styles.cardTitle}>Ejemplo</ThemedText>
         <MathText text={lesson.ejemplo} />
       </Card>
+      <Button title="Ver gráfica" accessibilityLabel="Ver gráfica de la función"
+        style={styles.secondaryButton} textStyle={styles.secondaryText} onPress={() => setGraph(true)} />
       <Button title="Gráficas / Glosario" accessibilityLabel="Abrir Glosario y Gráficas"
         style={styles.secondaryButton} textStyle={styles.secondaryText} onPress={() => setGlossary(true)} />
       {!lesson.tieneCuestionario && <Button title={busy ? 'Guardando…' : 'Marcar como estudiado'}

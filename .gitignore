@@ -166,3 +166,6 @@ yarn-error.*
 
 # Local browser validation artifacts
 .playwright-mcp/
+
+# SDD local workspace (scratch de agentes)
+.superpowers/

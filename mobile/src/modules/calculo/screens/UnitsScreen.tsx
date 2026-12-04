@@ -9,7 +9,7 @@ import { APP_SLUG } from '@/config/apiConfig';
 import { colors } from '@/config/theme';
 import LessonScreen from './LessonScreen';
 import ProgressOverview from '../components/ProgressOverview';
-import { useMatiasDesign } from '../components/matiasDesign';
+import { useCalculusTheme } from '../components/calculusTheme';
 import { Card } from '@/shared/components/Card';
 
 type Estado = 'ESTUDIADO' | 'PENDIENTE';
@@ -34,7 +34,7 @@ export default function UnitsScreen({ progressOnly = false, onClose }: { progres
   const [lesson, setLesson] = useState<{ titulo: string; cuestionarioId: number } | null>(null);
   const sequence = useRef(0);
   const [openedLesson, setOpenedLesson] = useState<number | null>(null);
-  const design = useMatiasDesign();
+  const design = useCalculusTheme();
 
   const refresh = useCallback(async () => {
     const current = ++sequence.current;
@@ -143,7 +143,7 @@ function AttemptHistory({ lesson, close }: { lesson: { titulo: string; cuestiona
   const [error, setError] = useState('');
   const sequence = useRef(0);
   const quizId = lesson.cuestionarioId;
-  const design = useMatiasDesign();
+  const design = useCalculusTheme();
 
   const load = useCallback(() => {
     const current = ++sequence.current;
