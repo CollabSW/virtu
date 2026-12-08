@@ -16,6 +16,7 @@ type Estado = 'ESTUDIADO' | 'PENDIENTE';
 type Lesson = { id: number; titulo: string; estado: Estado; tieneCuestionario: boolean; cuestionarioId: number | null };
 type Unit = { id: number; titulo: string; estadoUnidad: Estado; lecciones: Lesson[] };
 type Content = { slug: string; unidades: Unit[] };
+type Props = { progressOnly?: boolean; onClose?: () => void; onLogout?: () => void; logoutBusy?: boolean };
 type Attempt = {
   id: number;
   numeroIntento: number;
@@ -26,7 +27,7 @@ type Attempt = {
   esNotaVigente: boolean;
 };
 
-export default function UnitsScreen({ progressOnly = false, onClose }: { progressOnly?: boolean; onClose?: () => void } = {}) {
+export default function UnitsScreen({ progressOnly = false, onClose, onLogout, logoutBusy = false }: Props = {}) {
   const { request } = useAuth();
   const [units, setUnits] = useState<Unit[]>([]);
   const [loading, setLoading] = useState(true);
@@ -133,6 +134,7 @@ export default function UnitsScreen({ progressOnly = false, onClose }: { progres
       {!loading && !error && units.length > 0 &&
         <Button title="Actualizar progreso" disabled={loading} onPress={() => void refresh()}
           style={progressStyles.updateButton} />}
+      {onLogout && <Button title="Cerrar sesión" disabled={logoutBusy} onPress={onLogout} />}
     </ScrollView>
   );
 }

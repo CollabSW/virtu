@@ -76,12 +76,11 @@ export default function AuthNavigator() {
         ) : user ? (
           <>
             {user.rol === 'ESTUDIANTE' ? (
-              <StudentHome name={user.nombreCompleto} />
+              <StudentHome name={user.nombreCompleto} onLogout={signOut} logoutBusy={busy} />
             ) : (
-              <TeacherDashboard name={user.nombreCompleto} />
+              <TeacherDashboard name={user.nombreCompleto} onLogout={signOut} logoutBusy={busy} />
             )}
             {!!error && <ThemedText accessibilityRole="alert">{error}</ThemedText>}
-            <Button title="Cerrar sesión" disabled={busy} onPress={signOut} />
           </>
         ) : showRegistration ? (
           <RegisterForm
@@ -138,7 +137,11 @@ function RegisterHeader({ onBack }: { onBack: () => void }) {
   );
 }
 
-function StudentHome({ name }: { name: string }) {
+function StudentHome({ name, onLogout, logoutBusy }: {
+  name: string;
+  onLogout: () => void;
+  logoutBusy: boolean;
+}) {
   const [glossary, setGlossary] = useState(false);
   const [progress, setProgress] = useState(false);
   if (glossary) return <CalculusGlossary close={() => setGlossary(false)} />;
@@ -148,7 +151,7 @@ function StudentHome({ name }: { name: string }) {
       <Header title="Inicio de Cálculo" subtitle={`Hola, ${name}`} />
       <Button title="Glosario de Cálculo" onPress={() => setGlossary(true)} />
       <Button title="Mi progreso" onPress={() => setProgress(true)} />
-      <UnitsScreen />
+      <UnitsScreen onLogout={onLogout} logoutBusy={logoutBusy} />
     </>
   );
 }
