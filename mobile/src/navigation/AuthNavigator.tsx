@@ -339,12 +339,17 @@ function RegisterForm({ onCancel, onRegistered }: { onCancel: () => void; onRegi
     const { password } = form;
     const username = form.username.trim();
     const nombreCompleto = form.nombreCompleto.trim();
-    const ids = [form.colegioId.trim(), form.cursoId.trim()];
+    const colegioId = form.colegioId.trim();
+    const cursoId = form.cursoId.trim();
     if (!username || !nombreCompleto || !password) {
       setError('Completa tu nombre, usuario y contraseña.');
       return;
     }
-    if (ids.some((id) => !/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(Number(id)))) {
+    if (!/^[1-9]\d*$/.test(cursoId) || !Number.isSafeInteger(Number(cursoId))) {
+      setError('Verifica tu código de ID');
+      return;
+    }
+    if (!/^[1-9]\d*$/.test(colegioId) || !Number.isSafeInteger(Number(colegioId))) {
       setError('Ingresa un ID de colegio y de curso válido.');
       return;
     }
@@ -357,11 +362,11 @@ function RegisterForm({ onCancel, onRegistered }: { onCancel: () => void; onRegi
         nombreCompleto,
         username,
         password,
-        colegioId: Number(ids[0]),
-        cursoId: Number(ids[1]),
+        colegioId: Number(colegioId),
+        cursoId: Number(cursoId),
       });
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : 'No se pudo crear la cuenta.');
+      setError(registrationErrorMessage(failure));
       submitting.current = false;
       setBusy(false);
       return;
@@ -394,14 +399,14 @@ function RegisterForm({ onCancel, onRegistered }: { onCancel: () => void; onRegi
       label: 'ID de colegio',
       autoComplete: 'off',
       keyboardType: 'number-pad',
-      placeholder: 'COL-XXXX',
+      placeholder: 'ID numérico',
     },
     {
       key: 'cursoId',
       label: 'ID de curso',
       autoComplete: 'off',
       keyboardType: 'number-pad',
-      placeholder: 'MAT-101',
+      placeholder: 'ID numérico',
     },
   ];
 
@@ -465,7 +470,7 @@ function RegisterForm({ onCancel, onRegistered }: { onCancel: () => void; onRegi
           Crear cuenta de estudiante
         </ThemedText>
         <ThemedText style={{ color: design.muted, fontFamily: design.regular, lineHeight: 22 }}>
-          Pide a tu colegio los ID de colegio y curso.
+          Pide a tu colegio los ID numéricos de colegio y curso.
         </ThemedText>
       </View>
 
@@ -501,6 +506,26 @@ function RegisterForm({ onCancel, onRegistered }: { onCancel: () => void; onRegi
       </View>
     </View>
   );
+}
+
+function registrationErrorMessage(failure: unknown) {
+  const status = typeof failure === 'object' && failure !== null && 'status' in failure
+    && typeof failure.status === 'number'
+    ? failure.status
+    : undefined;
+  const message = failure instanceof Error ? failure.message : '';
+
+  if ([400, 404, 422].includes(status ?? 0)
+    || /curso.*(no encontrado|no existe|inexistente)|c[oó]digo.*(inv[aá]lido|incorrecto|no existe)|course.*(not found|does not exist)|invalid course/i.test(message)) {
+    return 'Verifica tu código de ID';
+  }
+  if (status !== undefined && status >= 500) {
+    return 'El servicio está fallando temporalmente. Inténtalo de nuevo más tarde.';
+  }
+  if (status === undefined && /conectar|network|failed to fetch|abort|timeout/i.test(message)) {
+    return 'No pudimos conectarnos al servidor. Revisa tu conexión a internet e intenta nuevamente.';
+  }
+  return message || 'No se pudo crear la cuenta.';
 }
 
 const styles = StyleSheet.create({
