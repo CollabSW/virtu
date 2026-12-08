@@ -25,11 +25,11 @@ test('validates the course, handles duplicate usernames and returns to login aft
 
   await fireEvent.press(screen.getByRole('button', { name: 'Crear cuenta' }));
   expect(screen.getByText('Crear cuenta de estudiante')).toBeTruthy();
-  expect(screen.getByText('Pide a tu colegio los ID de colegio y curso.')).toBeTruthy();
+  expect(screen.getByText('Pide a tu colegio los ID numéricos de colegio y curso.')).toBeTruthy();
   expect(screen.getByPlaceholderText('Ej. Sofía Morales Ruiz')).toBeTruthy();
   expect(screen.getByPlaceholderText('usuario.virtu')).toBeTruthy();
-  expect(screen.getByPlaceholderText('COL-XXXX')).toBeTruthy();
-  expect(screen.getByPlaceholderText('MAT-101')).toBeTruthy();
+  expect(screen.getAllByPlaceholderText('ID numérico')).toHaveLength(2);
+  expect(screen.queryByText(/materias/i)).toBeNull();
   expect(screen.getByLabelText('Contraseña').props.secureTextEntry).toBe(true);
   await fireEvent.press(screen.getByRole('button', { name: 'Mostrar contraseña' }));
   expect(screen.getByLabelText('Contraseña').props.secureTextEntry).toBe(false);
@@ -40,9 +40,13 @@ test('validates the course, handles duplicate usernames and returns to login aft
   await fireEvent.changeText(screen.getByLabelText('Usuario'), 'usuario_prueba');
   await fireEvent.changeText(screen.getByLabelText('Contraseña'), 'test-only-password');
   await fireEvent.changeText(screen.getByLabelText('ID de colegio'), '12');
+  await fireEvent.press(screen.getByRole('button', { name: 'Registrarme' }));
+  expect(screen.getByText('Verifica tu código de ID')).toBeTruthy();
+  expect(global.fetch).not.toHaveBeenCalled();
+
   await fireEvent.changeText(screen.getByLabelText('ID de curso'), '3.5');
   await fireEvent.press(screen.getByRole('button', { name: 'Registrarme' }));
-  expect(screen.getByText('Ingresa un ID de colegio y de curso válido.')).toBeTruthy();
+  expect(screen.getByText('Verifica tu código de ID')).toBeTruthy();
   expect(global.fetch).not.toHaveBeenCalled();
 
   await fireEvent.changeText(screen.getByLabelText('ID de curso'), '35');
@@ -81,4 +85,94 @@ test('allows returning to login from registration header or secondary button', a
   await fireEvent.press(screen.getByRole('button', { name: 'Crear cuenta' }));
   await fireEvent.press(screen.getByRole('button', { name: 'Volver a iniciar sesión' }));
   expect(screen.getByText('Bienvenido a Virtu')).toBeTruthy();
+});
+
+test('maps an invalid course response to the exact verification message', async () => {
+  global.fetch = jest.fn().mockResolvedValue({
+    ok: false,
+    status: 422,
+    json: async () => ({ message: 'El curso no existe' }),
+  });
+  await render(
+    <SafeAreaProvider initialMetrics={{
+      frame: { x: 0, y: 0, width: 360, height: 800 },
+      insets: { top: 0, right: 0, bottom: 0, left: 0 },
+    }}>
+      <AuthNavigator />
+    </SafeAreaProvider>,
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Crear cuenta' }));
+  await fireEvent.changeText(screen.getByLabelText('Nombre completo'), 'Nombre de prueba');
+  await fireEvent.changeText(screen.getByLabelText('Usuario'), 'usuario_prueba');
+  await fireEvent.changeText(screen.getByLabelText('Contraseña'), 'test-only-password');
+  await fireEvent.changeText(screen.getByLabelText('ID de colegio'), '12');
+  await fireEvent.changeText(screen.getByLabelText('ID de curso'), '35');
+  await fireEvent.press(screen.getByRole('button', { name: 'Registrarme' }));
+
+  expect(await screen.findByText('Verifica tu código de ID')).toBeTruthy();
+  expect(screen.getByLabelText('Nombre completo').props.value).toBe('Nombre de prueba');
+  expect(screen.getByLabelText('ID de curso').props.value).toBe('35');
+});
+
+test('preserves the form and succeeds when the user corrects a locally invalid course ID', async () => {
+  global.fetch = jest.fn().mockResolvedValue({
+    ok: true,
+    status: 201,
+    json: async () => ({ status: 'success', data: {} }),
+  });
+  await render(
+    <SafeAreaProvider initialMetrics={{
+      frame: { x: 0, y: 0, width: 360, height: 800 },
+      insets: { top: 0, right: 0, bottom: 0, left: 0 },
+    }}>
+      <AuthNavigator />
+    </SafeAreaProvider>,
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Crear cuenta' }));
+  await fireEvent.changeText(screen.getByLabelText('Nombre completo'), 'Nombre de prueba');
+  await fireEvent.changeText(screen.getByLabelText('Usuario'), 'usuario_prueba');
+  await fireEvent.changeText(screen.getByLabelText('Contraseña'), 'test-only-password');
+  await fireEvent.changeText(screen.getByLabelText('ID de colegio'), '12');
+  await fireEvent.changeText(screen.getByLabelText('ID de curso'), '3.5');
+  await fireEvent.press(screen.getByRole('button', { name: 'Registrarme' }));
+  expect(screen.getByText('Verifica tu código de ID')).toBeTruthy();
+  expect(global.fetch).not.toHaveBeenCalled();
+
+  await fireEvent.changeText(screen.getByLabelText('ID de curso'), '35');
+  await fireEvent.press(screen.getByRole('button', { name: 'Registrarme' }));
+
+  expect(await screen.findByText('Cuenta creada. Ya puedes iniciar sesión.')).toBeTruthy();
+  expect(screen.getByLabelText('Usuario').props.value).toBe('usuario_prueba');
+  expect(global.fetch).toHaveBeenCalledTimes(1);
+});
+
+test('shows a connectivity message on network failure and a separate message on server failure', async () => {
+  global.fetch = jest.fn().mockRejectedValue(new Error('Network request failed'));
+  await render(
+    <SafeAreaProvider initialMetrics={{
+      frame: { x: 0, y: 0, width: 360, height: 800 },
+      insets: { top: 0, right: 0, bottom: 0, left: 0 },
+    }}>
+      <AuthNavigator />
+    </SafeAreaProvider>,
+  );
+  await fireEvent.press(screen.getByRole('button', { name: 'Crear cuenta' }));
+  await fireEvent.changeText(screen.getByLabelText('Nombre completo'), 'Nombre de prueba');
+  await fireEvent.changeText(screen.getByLabelText('Usuario'), 'usuario_prueba');
+  await fireEvent.changeText(screen.getByLabelText('Contraseña'), 'test-only-password');
+  await fireEvent.changeText(screen.getByLabelText('ID de colegio'), '12');
+  await fireEvent.changeText(screen.getByLabelText('ID de curso'), '35');
+  await fireEvent.press(screen.getByRole('button', { name: 'Registrarme' }));
+
+  const connectivityMessage = 'No pudimos conectarnos al servidor. Revisa tu conexión a internet e intenta nuevamente.';
+  expect(await screen.findByText(connectivityMessage)).toBeTruthy();
+  expect(screen.queryByText('Verifica tu código de ID')).toBeNull();
+
+  global.fetch = jest.fn().mockResolvedValue({
+    ok: false,
+    status: 503,
+    json: async () => ({ message: 'Service unavailable' }),
+  });
+  await fireEvent.press(screen.getByRole('button', { name: 'Registrarme' }));
+  expect(await screen.findByText('El servicio está fallando temporalmente. Inténtalo de nuevo más tarde.')).toBeTruthy();
 });
