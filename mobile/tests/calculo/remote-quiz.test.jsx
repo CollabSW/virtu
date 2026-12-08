@@ -34,6 +34,7 @@ test('confirms five answers, shows the server grade and refreshes progress befor
   useAuth.mockReturnValue({ request });
   const refresh = jest.fn().mockResolvedValue(undefined);
   await render(<RemoteQuizScreen quizId={52} lessonId={22} close={jest.fn()} onProgressChanged={refresh} />);
+  expect(screen.queryByRole('button', { name: 'Cerrar sesión' })).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: 'Comenzar intento' }));
   for (let i = 1; i <= 5; i++) {
     await fireEvent.press(await screen.findByRole('radio', { name: `Opción ${i}-1` }));
@@ -42,6 +43,7 @@ test('confirms five answers, shows the server grade and refreshes progress befor
     await fireEvent.press(screen.getByRole('button', { name: 'Continuar' }));
   }
   expect(await screen.findByText('Nota oficial: 5.8')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Cerrar sesión' })).toBeNull();
   expect(screen.getByText('4 de 5 aciertos')).toBeTruthy();
   expect(refresh).toHaveBeenCalledTimes(1);
   expect(request).toHaveBeenCalledWith('/intentos/71/finalizar', {});

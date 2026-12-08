@@ -52,16 +52,20 @@ test('docente revisa sus cursos, alumno y detalle de Cálculo sin controles de e
     .mockResolvedValueOnce(students)
     .mockResolvedValueOnce(calculus)
     .mockResolvedValueOnce(report);
+  request.mockResolvedValue(courses);
+  const onLogout = jest.fn();
   useAuth.mockReturnValue({ request, user: docente });
 
-  await render(<TeacherDashboard name="Prof. Ejemplo" />);
+  await render(<TeacherDashboard name="Prof. Ejemplo" onLogout={onLogout} />);
   expect(await screen.findByText('Mis cursos')).toBeTruthy();
+  expect(screen.getAllByRole('button', { name: 'Cerrar sesión' })).toHaveLength(1);
   expect(screen.getByRole('button', { name: /4to Medio A.*1 estudiantes/ })).toBeTruthy();
   expect(screen.getByRole('button', { name: /4to Medio B.*0 estudiantes/ })).toBeTruthy();
   assertReadOnly();
 
   await fireEvent.press(screen.getByRole('button', { name: /Abrir curso 4to Medio A/ }));
   expect(await screen.findByText(/agregados de todas las materias/)).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Cerrar sesión' })).toBeNull();
   expect(screen.getByText('Avance global')).toBeTruthy();
   expect(screen.getByText('33.3%')).toBeTruthy();
   expect(screen.getByText('Promedio global')).toBeTruthy();
@@ -70,6 +74,7 @@ test('docente revisa sus cursos, alumno y detalle de Cálculo sin controles de e
   await fireEvent.changeText(screen.getByLabelText('Buscar estudiante por nombre o usuario'), 'alumno1');
   await fireEvent.press(screen.getByRole('button', { name: 'Revisar lecciones de Cálculo de Sofía Valenzuela' }));
   expect(await screen.findByText('Lecciones disponibles en Cálculo')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Cerrar sesión' })).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: 'Ver resultados de Regla de la cadena' }));
 
   expect(await screen.findByText('Nota vigente')).toBeTruthy();
@@ -85,6 +90,7 @@ test('docente revisa sus cursos, alumno y detalle de Cálculo sin controles de e
   expect(screen.getByLabelText('Fórmula: x')).toBeTruthy();
   expect(screen.getByLabelText('Fórmula: 2x')).toBeTruthy();
   expect(screen.getByText('La regla de la potencia.')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Cerrar sesión' })).toBeNull();
   assertReadOnly();
   expect(request.mock.calls).toEqual([
     ['/docente/cursos'],
@@ -92,6 +98,14 @@ test('docente revisa sus cursos, alumno y detalle de Cálculo sin controles de e
     ['/contenidos/calculo'],
     ['/docente/estudiantes/2/lecciones/22'],
   ]);
+
+  for (let level = 0; level < 3; level++) {
+    await fireEvent.press(screen.getByRole('button', { name: 'Volver a la lista anterior' }));
+  }
+  expect(await screen.findByText('Mis cursos')).toBeTruthy();
+  expect(screen.getAllByRole('button', { name: 'Cerrar sesión' })).toHaveLength(1);
+  await fireEvent.press(screen.getByRole('button', { name: 'Cerrar sesión' }));
+  expect(onLogout).toHaveBeenCalledTimes(1);
 });
 
 test('shows an explicit empty state for the course with no students', async () => {
@@ -184,5 +198,6 @@ test('does not make requests for non-teacher roles', async () => {
 
   await render(<TeacherDashboard name="Estudiante" />);
   expect(screen.getByText('Acceso disponible solo para docentes.')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Cerrar sesión' })).toBeNull();
   expect(request).not.toHaveBeenCalled();
 });

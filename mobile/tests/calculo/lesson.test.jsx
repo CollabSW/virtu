@@ -19,24 +19,29 @@ const lesson = state => ({ id: 22, titulo: 'La regla', unidad: { materiaSlug: 'c
 
 test('refreshes the backend state after marking a lesson and returns to updated units', async () => {
   let state = 'PENDIENTE';
+  const onLogout = jest.fn();
   const request = jest.fn(async (path) => {
     if (path.endsWith('/marcar-estudiado')) { state = 'ESTUDIADO'; return { estado: state }; }
     return path === '/contenidos/calculo' ? content(state) : lesson(state);
   });
   useAuth.mockReturnValue({ request });
-  await render(<UnitsScreen />);
+  await render(<UnitsScreen onLogout={onLogout} />);
+  expect(screen.getAllByRole('button', { name: 'Cerrar sesión' })).toHaveLength(1);
   await fireEvent.press(await screen.findByRole('button', { name: 'Abrir La regla' }));
+  expect(screen.queryByRole('button', { name: 'Cerrar sesión' })).toBeNull();
   await fireEvent.press(await screen.findByRole('button', { name: 'Marcar como estudiado' }));
   await waitFor(() => expect(request).toHaveBeenCalledWith('/lecciones/22/marcar-estudiado', {}));
   expect(await screen.findByText('Estado: ESTUDIADO')).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'Volver a unidades' }));
   expect(await screen.findByText('La regla · ESTUDIADO')).toBeTruthy();
+  expect(screen.getAllByRole('button', { name: 'Cerrar sesión' })).toHaveLength(1);
 });
 
 test('rejects a lesson from another subject', async () => {
   useAuth.mockReturnValue({ request: jest.fn().mockResolvedValue({ ...lesson('PENDIENTE'), unidad: { materiaSlug: 'historia' } }) });
   await render(<LessonScreen id={22} close={jest.fn()} onProgressChanged={jest.fn()} />);
   expect(await screen.findByText('La lección recibida no pertenece a Cálculo.')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Cerrar sesión' })).toBeNull();
   expect(screen.queryByText('Teoría')).toBeNull();
 });
 
@@ -64,10 +69,14 @@ test('refreshes units and history after completing the remote quiz through the l
     throw new Error(`Unexpected request: ${path}`);
   });
   useAuth.mockReturnValue({ request });
-  await render(<UnitsScreen />);
+  const onLogout = jest.fn();
+  await render(<UnitsScreen onLogout={onLogout} />);
   expect(await screen.findByText('La regla · PENDIENTE')).toBeTruthy();
+  expect(screen.getAllByRole('button', { name: 'Cerrar sesión' })).toHaveLength(1);
   await fireEvent.press(screen.getByRole('button', { name: 'Abrir La regla' }));
+  expect(screen.queryByRole('button', { name: 'Cerrar sesión' })).toBeNull();
   await fireEvent.press(await screen.findByRole('button', { name: 'Abrir cuestionario' }));
+  expect(screen.queryByRole('button', { name: 'Cerrar sesión' })).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: 'Comenzar intento' }));
   for (let i = 1; i <= 5; i++) {
     await fireEvent.press(await screen.findByRole('radio', { name: `Alternativa ${i}-1` }));
@@ -75,6 +84,7 @@ test('refreshes units and history after completing the remote quiz through the l
     await fireEvent.press(await screen.findByRole('button', { name: 'Continuar' }));
   }
   expect(await screen.findByText('Nota oficial: 5.8')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Cerrar sesión' })).toBeNull();
   await fireEvent.press(screen.getByRole('button', { name: 'Volver a la lección' }));
   expect(await screen.findByText('Estado: ESTUDIADO')).toBeTruthy();
   await fireEvent.press(screen.getByRole('button', { name: 'Volver a unidades' }));

@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react-native';
 import LessonScreen from '@/modules/calculo/screens/LessonScreen';
+import UnitsScreen from '@/modules/calculo/screens/UnitsScreen';
 import { useAuth } from '@/shared/context/AuthContext';
 
 jest.mock('@/shared/context/AuthContext', () => ({ useAuth: jest.fn() }));
@@ -39,12 +40,32 @@ test('abre la graficadora desde la leccion', async () => {
   await renderLesson();
   await openGraph();
   expect(screen.getByText('Graficadora de funciones')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Cerrar sesión' })).toBeNull();
   expect(screen.getByLabelText('Función f(x)').props.value).toBe('');
   expect(screen.getByLabelText('x mínimo').props.value).toBe('-10');
   expect(screen.getByLabelText('x máximo').props.value).toBe('10');
   expect(screen.queryByRole('button', { name: 'x^2' })).toBeNull();
   expect(screen.queryByRole('button', { name: 'sin(x)' })).toBeNull();
   expect(screen.queryByRole('button', { name: '1/x' })).toBeNull();
+});
+
+test('hides the Home logout action while the lesson graph is open', async () => {
+  const content = {
+    slug: 'calculo',
+    unidades: [{ id: 2, titulo: 'Derivadas', estadoUnidad: 'PENDIENTE', lecciones: [{
+      id: 22, titulo: 'La regla', estado: 'PENDIENTE', tieneCuestionario: false, cuestionarioId: null,
+    }] }],
+  };
+  const request = jest.fn(path => Promise.resolve(path === '/contenidos/calculo' ? content : lesson));
+  useAuth.mockReturnValue({ request });
+  await render(<UnitsScreen onLogout={jest.fn()} />);
+  expect(await screen.findByRole('button', { name: 'Cerrar sesión' })).toBeTruthy();
+  await fireEvent.press(screen.getByRole('button', { name: 'Abrir La regla' }));
+  expect(await screen.findByText('La regla')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Cerrar sesión' })).toBeNull();
+  await fireEvent.press(screen.getByLabelText(/ver gráfica/i));
+  expect(screen.getByText('Graficadora de funciones')).toBeTruthy();
+  expect(screen.queryByRole('button', { name: 'Cerrar sesión' })).toBeNull();
 });
 
 test('grafica x^2 al pulsar Graficar', async () => {

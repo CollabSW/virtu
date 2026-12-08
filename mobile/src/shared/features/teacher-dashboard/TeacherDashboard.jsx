@@ -10,7 +10,7 @@ import MathText from '@/shared/components/MathText';
 import { SearchBar } from '@/shared/components/SearchBar';
 import { useAuth } from '@/shared/context/AuthContext';
 
-export default function TeacherDashboard({ name }) {
+export default function TeacherDashboard({ name, onLogout, logoutBusy }) {
   const { request, user } = useAuth();
   const [course, setCourse] = useState(null);
   const [student, setStudent] = useState(null);
@@ -234,6 +234,9 @@ export default function TeacherDashboard({ name }) {
             </>}
           </View>
         )}
+      {user?.rol === 'DOCENTE' && !course && !student && !lesson && (
+        <Button title="Cerrar sesión" disabled={logoutBusy} onPress={onLogout} />
+      )}
     </ScrollView>
   );
 }
